@@ -6,6 +6,7 @@ function NodoBMas(){
 	var me=this;
 	me.elementos=new Array();
 	me.hijos=new Array();
+	TreeHelpers.mixin(me);
 	
 	me.setearValoresBMas=function(orden)
 	{
@@ -18,28 +19,6 @@ function NodoBMas(){
 		encolarOperacionBMas("mostrarMensajeOperacion('"+mensaje+"')");
 		
 	}
-	
-	me.buscarPosicionDeElemento= function (elemento){
-		if(me.elementos.length!=0)
-		{
-			posicion=me.elementos.length;
-			encontrado=false;
-			i=0;
-			while(( i <= me.elementos.length-1)&&( encontrado == false))
-			{
-				if(elemento < me.elementos[i])
-				{
-					posicion=i;
-					encontrado=true;
-				}
-				i++;
-			}
-			return posicion;
-		}else
-		{	
-			return 0;
-		}
-	}//fin de buscarPosicionDeElemento
 	
 	me.buscarElemento = function (elemento,expresionBusqueda){ 
 			if((eval(expresionBusqueda+".hijos").length==0)&&(eval(expresionBusqueda+".elementos").indexOf(elemento)!=-1))
@@ -318,179 +297,7 @@ function NodoBMas(){
 }//fin de insertoElemento
 	
 	
-	me.ordenarNodo = function (expresion){ 
-		
-		for(var i=0 ; i<eval(expresion.length-1) ; i++)
-		{
-			var menor = i;
-   			for(var j=i+1 ; j<eval(expresion.length) ; j++)
-   			{
-      			
-				if (eval(expresion+"[menor] > "+ expresion+"[j]")) 
-				{
-					menor = j;
-					}
-   			}
-   			var temp = eval(expresion+"[menor]");
-   			eval(expresion+"[menor] ="+ expresion+"[i]");
-   			eval(expresion+"[i] = temp");
-		}
 
-	}//fin de ordenarNodo
-	
-	me.calcularAlturaParaGrafico = function(expresionCompleta)
-	{
-			var hijos=expresionCompleta.substr(3,expresionCompleta.length-16);
-			if(hijos=="")
-			{
-				return 0; //la altura es 0 por tratarse de la raiz
-			}else
-			{
-			  return parseInt(hijos.length/8);
-			}
-	}//fin de CalcularAlturaParaGrafico
-	
-	me.calcularNodoParaGrafico=function(expresionCompleta,alturaGrafico,posicionNodoPadre)
-	{
-	
-		if((alturaGrafico==0)||(alturaGrafico==1))
-		{
-			if(expresionCompleta.substr(0,expresionCompleta.length-3)=="me.elementos")//el la raiz el nodo es 0
-			{
-				return 0;
-			}else
-			{
-				return(expresionCompleta.substr(expresionCompleta.length-15,1));
-			}
-		}else
-		{
-			if(alturaGrafico==2)
-			{
-				nodoAInsertar=expresionCompleta.substr(expresionCompleta.length-15,1);
-				expresionEnAltura=expresionCompleta.substr(0,expresionCompleta.length-25);
-				cantidadNodosEnAltura=0;
-				for(i=0;i<=parseInt(posicionNodoPadre);i++)
-				{
-					cantidadHijos=parseInt(eval(expresionEnAltura+"[i].hijos.length"));
-					restaHijos=cantidadHijos-nodoAInsertar;
-					if(i==parseInt(posicionNodoPadre))
-					{
-						cantidadNodosEnAltura=cantidadNodosEnAltura +cantidadHijos -restaHijos;
-					}else
-					{
-						cantidadNodosEnAltura=cantidadNodosEnAltura +cantidadHijos;
-					}
-				}
-				cantidadNodosEnAltura=parseInt(cantidadNodosEnAltura);
-				return cantidadNodosEnAltura;
-			}else
-			{
-				if(alturaGrafico==3)
-				{
-					cantidadNodosEnAltura=0;
-					primerPos=expresionCompleta.substr(expresionCompleta.length-33,1);
-					if(primerPos > 0)
-					{
-						for(i=0;i<=primerPos-1;i++)
-						{
-							cantidadNodosEnAltura=cantidadNodosEnAltura+me.calcularHijosRama("me.hijos["+i+"]",1);
-						}
-					}
-					primerCorteExpresion=expresionCompleta.substr(0,11);
-					segundaPos=expresionCompleta.substr(expresionCompleta.length-24,1);
-					if(segundaPos > 0)
-					{
-						for(j=0;j<=segundaPos-1;j++)
-						{
-							cantidadNodosEnAltura=cantidadNodosEnAltura+me.calcularHijosRama(primerCorteExpresion+".hijos["+j+"]",2);
-						}
-					}
-					tercerPos=expresionCompleta.substr(expresionCompleta.length-15,1);
-					cantidadNodosEnAltura=cantidadNodosEnAltura+parseInt(tercerPos);
-					return cantidadNodosEnAltura;
-				}else
-				{
-					cantidadNodosEnAltura=0;
-					primerPos=expresionCompleta.substr(expresionCompleta.length-42,1);
-					if(primerPos > 0)
-					{
-						for(i=0;i<=primerPos-1;i++)
-						{
-							cantidadNodosEnAltura=cantidadNodosEnAltura+me.calcularHijosRama("me.hijos["+i+"]",3);
-						}
-					}
-					primerCorteExpresion=expresionCompleta.substr(0,11);
-					segundaPos=expresionCompleta.substr(expresionCompleta.length-33,1);
-					if(segundaPos > 0)
-					{
-						for(j=0;j<=segundaPos-1;j++)
-						{
-							cantidadNodosEnAltura=cantidadNodosEnAltura+me.calcularHijosRama(primerCorteExpresion+".hijos["+j+"]",4);
-						}
-					}
-					segundoCorteExpresion=expresionCompleta.substr(0,20);
-					tercerPos=expresionCompleta.substr(expresionCompleta.length-24,1);
-					if(tercerPos > 0)
-					{
-						for(j=0;j<=tercerPos-1;j++)
-						{
-							cantidadNodosEnAltura=cantidadNodosEnAltura+me.calcularHijosRama(segundoCorteExpresion+".hijos["+j+"]",2);
-						}
-					}
-					cuartaPos=expresionCompleta.substr(expresionCompleta.length-15,1);
-					cantidadNodosEnAltura=cantidadNodosEnAltura+parseInt(cuartaPos);
-					return cantidadNodosEnAltura;
-				}
-			}
-		}
-	}//fin de calcularNodoParaGrafico
-	
-	me.calcularHijosRama=function(expresionRama,altura)
-	{
-		cantidad=0;
-		if(altura==1)
-		{
-			for(x=0;x<=eval(expresionRama+".hijos.length")-1;x++)
-			{
-				cantidad=cantidad+eval(expresionRama+".hijos["+x+"].hijos.length");
-			}
-		}else
-		{
-			if(altura==2)
-			{
-				cantidad=cantidad+eval(expresionRama+".hijos.length");
-			}else
-			{
-				if(altura==3)
-				{
-					for(x=0;x<=eval(expresionRama+".hijos.length")-1;x++)
-					{
-						hijo=expresionRama+".hijos["+x+"]";
-						for(y=0;y<=eval(hijo+".hijos.length")-1;y++)
-						{
-							cantidad=cantidad+eval(hijo+".hijos["+y+"].hijos.length");
-						}
-					}
-				}else
-				{
-					if(altura==4)
-					{
-						for(x=0;x<=eval(expresionRama+".hijos.length")-1;x++)
-						{
-							cantidad=cantidad+eval(expresionRama+".hijos["+x+"].hijos.length");
-						}
-					}
-				}
-			}
-			
-		}
-		return cantidad;
-	}
-	
-	me.calcularPosicionElementoGrafico=function(expresionCompleta)
-	{
-		return (expresionCompleta.substr(expresionCompleta.length-2,1));
-	}//fin de calcularPosicionElementoGrafico
 	
 	me.buscarElementoEnArbol = function (elemento)
 	{ 
@@ -1232,13 +1039,7 @@ function NodoBMas(){
 		eval(vector+".splice("+posicion+",1)");
 	}//fin de borrarElementoDeVector
 	
-	me.copiarVector = function(vectorOriginal,vectorCopia) 
-	{
-   			for (var x=0; x < vectorOriginal.length ;x++) 
-			{
-				vectorCopia.push(vectorOriginal[x]);
-			}
-	}//fin de copiarVector
+
 
    me.obtenerMenorRamaDerecha=function(ramaDerecha)
    {

@@ -140,22 +140,18 @@ $(document).ready(function (){
 		if(arbol!=undefined)
 		{
 			arbolLimpio=true;
-			if(document.getElementById('tipoArbol').value=='arbolB')//se intenta crear un arbol B
+			var tipo = document.getElementById('tipoArbol').value;
+			if(tipo=='arbolB')
 			{
-					rollBack();
-					resetearCamposOperacion();
+				rollBack();
+			}else if(tipo=='arbolB+')
+			{
+				rollBackBMas();
 			}else
 			{
-				if(document.getElementById('tipoArbol').value=='arbolB+')//se intenta crear un arbol B+
-				{
-						rollBackBMas();
-						resetearCamposOperacion();
-				}else
-				{
-						rollBackEstrella();
-						resetearCamposOperacion();
-				}
+				rollBackEstrella();
 			}
+			resetearCamposOperacion();
 		}else
 		{
 			alert("No se ha creado el \u00e1rbol");
@@ -163,95 +159,68 @@ $(document).ready(function (){
      });
 	
 	$("#crearArbol").click(function() { 
-		if(arbolLimpio)
-		{
-			if(arbol==undefined)
-			{
-				if(document.getElementById("orden").value >=4 )
-				{
-					if(document.getElementById('tipoArbol').value=='arbolB')//se intenta crear un arbol B
-					{
-						creoArbol();
-						arbol.setearValores(parseInt(document.getElementById("orden").value));
-						tipoArbol="arbolB";
-					}else
-					{
-						if(document.getElementById('tipoArbol').value=='arbolB+')//se intenta crear un arbol B+
-						{
-							creoArbol();
-							arbol.setearValoresBMas(parseInt(document.getElementById("orden").value));
-							tipoArbol="arbolB+";
-						}else
-						{
-							creoArbol();
-							var politica=obtenerPolitica();
-							deshabilitarPoliticas();
-							arbol.setearValoresEstrella(parseInt(document.getElementById("orden").value),politica);
-							tipoArbol="arbolB*";
-						}
-					}
-				}else
-				{
-					alert("El \u00e1rbol a crear debe tener al menos orden 4");
-				}
-			}else
-			{
-				var desicion=confirm("Ya existe un \u00e1rbol creado. Realmente desea crear un \u00e1rbol nuevo y destruir el actual?");
-				if(desicion)
-				{
-					arbol.destruirArbolActual();
-					if(document.getElementById("orden").value >=4 )
-					{
-						creoArbol();
-						if(document.getElementById('tipoArbol').value=='arbolB')//se intenta crear un arbol B
-						{
-							arbol.setearValores(parseInt(document.getElementById("orden").value));
-							tipoArbol="arbolB";
-						}else
-						{
-							if(document.getElementById('tipoArbol').value=='arbolB+')//se intenta crear un arbol B+
-							{
-								arbol.setearValoresBMas(parseInt(document.getElementById("orden").value));
-								tipoArbol="arbolB+";
-							}else
-							{
-								var politica=obtenerPolitica();
-								deshabilitarPoliticas();
-								arbol.setearValoresEstrella(parseInt(document.getElementById("orden").value),politica);
-								tipoArbol="arbolB*";
-								
-							}
-						}
-					}else
-					{
-						alert("El \u00e1rbol a crear debe tener al menos orden 4");
-					}
-				}else//fin de desicion
-				{
-						if(tipoArbol=="arbolB")//se intenta crear un arbol B
-						{
-							document.getElementById('tipoArbol').selectedIndex=0;
-							$("#opcionesArbolEstrella").addClass("nadaEstrella").removeClass("todoEstrella");
-						}else
-						{
-							if(tipoArbol=="arbolB+")//se intenta crear un arbol B+
-							{
-								document.getElementById('tipoArbol').selectedIndex=1;
-								 $("#opcionesArbolEstrella").addClass("nadaEstrella").removeClass("todoEstrella");
-							}else
-							{
-								document.getElementById('tipoArbol').selectedIndex=2;
-								 $("#opcionesArbolEstrella").addClass("todoEstrella").removeClass("nadaEstrella");
-							}
-						}
-						
-				}
-			}
-		}else// del if arbol limpio
+		if(!arbolLimpio)
 		{
 			alert("Debe limpiar el \u00e1rbol antes de crear uno nuevo");
+			return;
+		}
+
+		var orden = parseInt(document.getElementById("orden").value);
+		if(isNaN(orden) || orden < 4)
+		{
+			alert("El \u00e1rbol a crear debe tener al menos orden 4");
+			return;
+		}
+
+		var tipo = document.getElementById('tipoArbol').value;
+
+		if(arbol==undefined)
+		{
+			crearYSetearArbol(tipo, orden);
+		}else
+		{
+			var desicion=confirm("Ya existe un \u00e1rbol creado. Realmente desea crear un \u00e1rbol nuevo y destruir el actual?");
+			if(desicion)
+			{
+				arbol.destruirArbolActual();
+				crearYSetearArbol(tipo, orden);
+			}else
+			{
+				if(tipoArbol=="arbolB")
+				{
+					document.getElementById('tipoArbol').selectedIndex=0;
+					$("#opcionesArbolEstrella").addClass("nadaEstrella").removeClass("todoEstrella");
+				}else if(tipoArbol=="arbolB+")
+				{
+					document.getElementById('tipoArbol').selectedIndex=1;
+					$("#opcionesArbolEstrella").addClass("nadaEstrella").removeClass("todoEstrella");
+				}else
+				{
+					document.getElementById('tipoArbol').selectedIndex=2;
+					$("#opcionesArbolEstrella").addClass("todoEstrella").removeClass("nadaEstrella");
+				}
+			}
 		}
      });
+
+	function crearYSetearArbol(tipo, orden) {
+		creoArbol();
+		if(tipo=='arbolB')
+		{
+			arbol.setearValores(orden);
+			tipoArbol="arbolB";
+		}else if(tipo=='arbolB+')
+		{
+			arbol.setearValoresBMas(orden);
+			tipoArbol="arbolB+";
+		}else
+		{
+			var politica=obtenerPolitica();
+			deshabilitarPoliticas();
+			arbol.setearValoresEstrella(orden,politica);
+			tipoArbol="arbolB*";
+		}
+	}
 	
 	$("#eliminar").click(function() { 
 			if(arbol!=undefined)
@@ -283,18 +252,16 @@ $(document).ready(function (){
 
 function creoArbol()
 {
-	if(document.getElementById('tipoArbol').value=='arbolB')//se intenta crear un arbol B
+	var tipo = document.getElementById('tipoArbol').value;
+	if(tipo === 'arbolB')
 	{
-		arbol=new NodoB;
-	}else
+		arbol=new NodoB();
+	}else if(tipo === 'arbolB+')
 	{
-		if(document.getElementById('tipoArbol').value=='arbolB+')//se intenta crear un arbol B+
-		{
-			arbol=new NodoBMas;
-		}else
-		{
-			arbol=new NodoBEstrella;
-			}
+		arbol=new NodoBMas();
+	}else if(tipo === 'arbolB*')
+	{
+		arbol=new NodoBEstrella();
 	}
 }
 

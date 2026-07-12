@@ -8,23 +8,18 @@ function marcarElementoExistenteEstrella(altura,nodo,posicion){
 }
 
 
-/*FUNCION QUE DEVUELVE LA POSICION REAL DE UN ELEMENTO EN LA PANTALLA (POSICION ABSOLUTA)*/
-function positionEstrella(element) 
-{
-	if (typeof element == "string")
-		element = document.getElementById(element)
-	if (!element) 
-		return { top:0,left:0 };
-	var y = 0;
-	var x = 0;
-	while (element.offsetParent) 
-	{
-		x += element.offsetLeft;
-		y += element.offsetTop;
-		element = element.offsetParent;
-	}
-	return {top:y,left:x};
-}
+
+// Mappings to shared helper functions in helperArbol.js
+var borrarEnlacesEstrella = sharedBorrarEnlaces;
+function mostrarMensajeOperacionEstrella(mensaje) { sharedMostrarMensajeOperacion(mensaje, ejecutarProximaAnimacionEstrella); }
+function efectoTitilacionEstrella(idNodoATitilar) { sharedEfectoTitilacion(idNodoATitilar, ejecutarProximaAnimacionEstrella); }
+function decrementarAlturaEstrella(nodo) { sharedDecrementarAltura(nodo, decrementarAlturaEstrella); }
+function modificarAlturaHijosRaizEstrella(nodo) { sharedModificarAlturaHijosRaiz(nodo, modificarAlturaHijosRaizEstrella); }
+var calcularAnchoADerechoRamaEstrella = sharedCalcularAnchoADerechoRama;
+var calcularAnchoAIzquierdoRamaEstrella = sharedCalcularAnchoAIzquierdoRama;
+function moverArbolParaScrollEstrella() { sharedMoverArbolParaScroll(obtenerHijoMasIzquierdodelArbolEstrella, dibujarEnlacesEstrella); }
+function moverArbolParaScrollEstrellaSinEnlaces() { sharedMoverArbolParaScroll(obtenerHijoMasIzquierdodelArbolEstrella); }
+
 
 /*FUNCION QUE ROTULA A LOS NODOS DEL ARBOL CON EL NUEMRO QUE LE CORRESPONDE*/
 function rotularNodoEstrella(divPadre,posicionContenedor)
@@ -143,31 +138,7 @@ function dibujarEnlacesEstrella()
 	ejecutarProximaAnimacionEstrella();	
 }
 
-/*FUNCION QUE BORRA LAS LINEAS DEL ARBOL REINICIANDO EL CANVAS - MODIFICANDO EL WIDTH SE REINICIA EL CANVAS*/
-function borrarEnlacesEstrella()
-{
-	borrarEnlacesConAjuste(divCanvas);
-}
 
-
-/*FUNCION QUE MUESTRA EN EL HISTORIAL EL MENSAJE RECIBIDO COMO PARAMETRO*/
-function mostrarMensajeOperacionEstrella(mensaje)
-{
-	var divExplicacion=document.getElementById('explicacionHistorial');
-	if(divExplicacion.hasChildNodes())
-	{
-		var primerExplicacion=divExplicacion.firstChild;
-		var parrafoNuevo=document.createElement('p');
-		parrafoNuevo.appendChild(document.createTextNode(mensaje));
-		divExplicacion.insertBefore(parrafoNuevo,primerExplicacion);
-	}else
-	{
-		var parrafoNuevo=document.createElement('p');
-		parrafoNuevo.appendChild(document.createTextNode(mensaje));
-		divExplicacion.appendChild(parrafoNuevo);
-	}
-	ejecutarProximaAnimacionEstrella();
-}
 
 
 /*FUNCION QUE MARCA EL CAMINO HACIA UN ELEMENTO CAMBIANDO DE COLOR CADA ELEMENTO E INDICANDO SI SE MUEVE A DERECHA O IZQUIERDA EN FUNCION DE SI EL ELEMENTO ES MAYOR O MENOS AL ELEMENTO EN QUE SE ENCUENTRA EN UN MOMENTO DADO LA BUSQUEDA*/
@@ -408,11 +379,7 @@ nuevoDiv.style.color=color_texto_nodo;
 }
 
 
-/*FUNCION QUE HACE TITILAR EL ELEMENTO CON ID IGUAL A IDNODOATITILAR*/
-function efectoTitilacionEstrella(idNodoATitilar)
-{
-	$("#"+idNodoATitilar+"").effect("pulsate",{times:5},700,ejecutarProximaAnimacionEstrella);
-}
+
 
 
 /*FUNCION QUE MUESTRA EN EL GRAFICO CUANDO SE PARTE LA RAIZ DEL ARBOL POR EFECTO DE UN SOBREFLUJO*/
@@ -451,8 +418,12 @@ function partirRaizEstrella(elementoAPromocionar)
 			distribuirElementosEstrella("E00","E10","E11",elementoAPromocionar);
 			centrarHijosEnFuncionAPadreEstrella("N10");
 			centrarHijosEnFuncionAPadreEstrella("N11");
-			setTimeout("centrarHijosEnFuncionAPadreEstrella('N00')",3500);
-			setTimeout("finalizarDistribucionEstrella('E00','E10','E11',elementoAPromocionar)",velocidad_transicion);	
+			setTimeout(function() { centrarHijosEnFuncionAPadreEstrella('N00'); }, 3500);
+			(function(elemProm) {
+				setTimeout(function() {
+					finalizarDistribucionEstrella('E00','E10','E11',elemProm);
+				}, velocidad_transicion);
+			})(elementoAPromocionar);
 	}else
 	{
 		
@@ -470,7 +441,11 @@ function partirRaizEstrella(elementoAPromocionar)
 		crearNuevoNodoEstrella(numeroNodo,nuevoTop,nuevoLeft,"derecho");	
 		distribuirElementosEstrella("E00","E10","E11",elementoAPromocionar);
 		centrarHijosEnFuncionAPadreEstrella("N00");
-		setTimeout("finalizarDistribucionEstrella('E00','E10','E11',elementoAPromocionar)",velocidad_transicion);
+		(function(elemProm) {
+			setTimeout(function() {
+				finalizarDistribucionEstrella('E00','E10','E11',elemProm);
+			}, velocidad_transicion);
+		})(elementoAPromocionar);
 		
 	}
 	if(vectorNumeracionEstrella.length == 0)
@@ -511,95 +486,7 @@ function calcularCantidadHijosRamaEstrella(rama)
 
 
 
-/*FUNCION QUE DECREMENTA LA ALTURA DEL NODO QUE LLEGA COMO PARAMETRO Y TODOS SUS HIJOS. LA ALTURA ES EL PRIMER DIGITO DEL ID DE CADA ELEMENTO QUE REPRESENTA UN NODO*/
-function decrementarAlturaEstrella(nodo)
-{
-	var idNodo=nodo.id;
-	var alturaActual=idNodo[1];
-	var alturaDecrementada=parseInt(alturaActual)-1;
-	nodo.id="N"+alturaDecrementada+idNodo.substr(2,idNodo.length-2);
-	idNodo=nodo.id;
-	$("#"+idNodo).find("div").each(function(i){
-			var idActual=$(this).attr("id");
-			var primerPos=idActual[0];
-			if(primerPos=="E")
-			{
-				var alturaElemento=idActual[1];
-				var alturaElementoDecrementada=parseInt(alturaElemento)-1;
-				var valor="E"+alturaElementoDecrementada+idActual.substr(2,idActual.length-2);
-				$(this).attr("id",valor);
-			}else
-			{
-				if(primerPos=="P")
-				{
-					var alturaPuntero=idActual[1];
-					var alturaPunteroDecrementada=parseInt(alturaPuntero)-1;
-					var valor="P"+alturaPunteroDecrementada+idActual.substr(2,idActual.length-3)+idActual.substr(idActual.length-1);
-					$(this).attr("id",valor);
-				}else
-				{
-					if(primerPos=="N")
-					{
-						var alturaActual=idActual[1];
-						var alturaDecrementada=parseInt(alturaActual)-1;
-						var valor="N"+alturaDecrementada+idActual.substr(2,idActual.length-2);
-						$(this).attr("id",valor);
-					}else
-					{
-						var alturaContenido=idActual[0];
-						var alturaContenidoDecrementada=parseInt(alturaContenido)-1;
-						var valor=alturaContenidoDecrementada+idActual.substr(1,idActual.length-2)+idActual.substr(idActual.length-1);
-						$(this).attr("id",valor);
-					}
-				}
-			}
-        })
-}
 
-/*FUNCION QUE PONE EN 2 LA ALTURA DE TODOS LOS NODOS QUE SE ENCONTRABAN EN EL NIVEL 1 - RECORDAR QUE LA ALTURA ESTA INDICADA EN EL PRIMER DIGITO DEL ID DE CADA NODO*/
-function modificarAlturaHijosRaizEstrella(nodo)
-{
-	var idNodo=nodo.id;
-	var alturaActual=idNodo[1];
-	var alturaIncrementada=parseInt(alturaActual)+1;
-	nodo.id="N"+alturaIncrementada+idNodo.substr(2,idNodo.length-2);
-	idNodo=nodo.id;
-	$("#"+idNodo).find("div").each(function(i){
-			var idActual=$(this).attr("id");
-			var primerPos=idActual[0];
-			if(primerPos=="E")
-			{
-				var alturaElemento=idActual[1];
-				var alturaElementoIncrementada=parseInt(alturaElemento)+1;
-				var valor="E"+alturaElementoIncrementada+idActual.substr(2,idActual.length-2);
-				$(this).attr("id",valor);
-			}else
-			{
-				if(primerPos=="P")
-				{
-					var alturaPuntero=idActual[1];
-					var alturaPunteroIncrementada=parseInt(alturaPuntero)+1;
-					var valor="P"+alturaPunteroIncrementada+idActual.substr(2,idActual.length-3)+idActual.substr(idActual.length-1);
-					$(this).attr("id",valor);
-				}else
-				{
-					if(primerPos=="N")
-					{
-						var alturaActual=idActual[1];
-						var alturaIncrementada=parseInt(alturaActual)+1;
-						var valor="N"+alturaIncrementada+idActual.substr(2,idActual.length-2);
-						$(this).attr("id",valor);
-					}else
-					{
-						var alturaContenido=idActual[0];
-						var alturaContenidoIncrementada=parseInt(alturaContenido)+1;
-						var valor=alturaContenidoIncrementada+idActual.substr(1,idActual.length-2)+idActual.substr(idActual.length-1);
-						$(this).attr("id",valor);
-					}
-				}
-			}
-        })
-}
 
 
 /*FUNCION QUE CREA UN NUEVO DIV QUE REPRESENTA UN NUEVO NODO EN EL ARBOL*/
@@ -829,13 +716,21 @@ function partirNodoEstrella(altura,nodo,posicionAPromocionar,elementoAPromociona
 	{
 		idDivPadreNodo=divPadreNodo.id;
 		pos=idDivPadreNodo.substr(2,idDivPadreNodo.length-2);
-		setTimeout("ordenarNodoEstrella(alturaNodoPadre,pos,elementoAPromocionar)",5000);
+		(function(altPadre, p, elemProm) {
+			setTimeout(function() {
+				ordenarNodoEstrella(altPadre, p, elemProm);
+			}, 5000);
+		})(alturaNodoPadre, pos, elementoAPromocionar);
 	}
 	/*finalizo la division y promocion*/
 	 idPadreNodoDesbordado=divPadreNodoDesbordado.id;	
 	 numeroNodo=nodo;
 	 alturaNodo=altura;
-	setTimeout("finalizarPartirNodoEstrella(idDivEnglobaDesbordado+'Provisorio',idDivEnglobaDesbordado,idEnglobaDesbordadoDerecho,idPadreNodoDesbordado,numeroNodo,alturaNodo)",5000);
+	(function(idDivEngloba, idDivNuevoIzq, idDivNuevoDer, idDivPad, numNod, altNod) {
+		setTimeout(function() {
+			finalizarPartirNodoEstrella(idDivEngloba + 'Provisorio', idDivNuevoIzq, idDivNuevoDer, idDivPad, numNod, altNod);
+		}, 5000);
+	})(idDivEnglobaDesbordado, idDivEnglobaDesbordado, idEnglobaDesbordadoDerecho, idPadreNodoDesbordado, numeroNodo, alturaNodo);
 	var idNodoMensaje="N"+altura+nodo+"Provisorio";
 	var nodoMensaje=document.getElementById(idNodoMensaje);
 	var numeroNodoMensaje=nodoMensaje.style.zIndex;
@@ -912,37 +807,7 @@ elementoNuevo.style.color=color_texto_nodo;
 	$('#'+idDivEngloba).animate({top:nuevoTop, left:nuevoLeft},1250);	
 }
 
-/*FUNCION QUE CALCULA EL ANCHO TOTAL DE LA RAMA REPRESENTADA EN EL DIV QUE LLEGA COMO PARAMETRO*/
-function calcularAnchoADerechoRamaEstrella(div)
-{
-	var raiz=document.getElementById("N00");
-	var divParcial=div;
-	var ancho=parseFloat(raiz.style.left)+parseFloat(divParcial.style.left);
-	while(divParcial.childNodes.length > 1)
-	{
-		ancho=ancho + parseFloat(divParcial.lastChild.style.left);
-		divParcial=divParcial.lastChild;		
-		
-	}
-	//le sumo el ancho del ultimo nodo
-	ancho=ancho+anchoTotalNodo;
-	return ancho;
-}
 
-/*FUNCION QUE CALCULA EL ANCHO TOTAL DE LA RAMA REPRESENTADA EN EL DIV QUE LLEGA COMO PARAMETRO*/
-function calcularAnchoAIzquierdoRamaEstrella(div)
-{
-	var raiz=document.getElementById("N00");
-	var divParcial=div;
-	var ancho=parseFloat(raiz.style.left)+parseFloat(divParcial.style.left);
-	while(divParcial.childNodes.length > 1)
-	{
-		ancho=ancho + parseFloat(divParcial.firstChild.nextSibling.style.left);
-		divParcial=divParcial.firstChild.nextSibling;		
-	
-	}
-	return ancho;
-}
 
 
 /*FUNCION QUE ACOMODA LAS RAMAS ES PROBABLE QUE SE BORRE*/
@@ -1016,50 +881,6 @@ function acomodarRamasEstrella()
 }
 
 
-function moverArbolParaScrollEstrellaSinEnlaces()
-{
-	var conteiner=document.getElementById("contenedor");
-	var posicionContenedor=positionEstrella(conteiner);
-	var limiteIzquierdoPantalla= ((posicionContenedor.left) + (anchoTotalNodo/2));
-	//busco el nodo mas extremo de la rama izquierda
-	var contenedor=document.getElementById("wrapperContenedor");
-	var hijoIzquierdo=document.getElementById("N10");
-	var idHijoExtremoIzquierdo=obtenerHijoMasIzquierdodelArbolEstrella(hijoIzquierdo);
-	var posicionReal = $('#'+idHijoExtremoIzquierdo).offset();
-	var posicionConDezplasamiento=parseInt(posicionReal.left)+parseInt(contenedor.scrollLeft);
-	if(parseInt(posicionConDezplasamiento) < limiteIzquierdoPantalla )
-	{
-		var movimientoArbolCompleto=(limiteIzquierdoPantalla - parseInt(posicionConDezplasamiento))+anchoElemento;
-		$('#N00').animate({left:"+="+movimientoArbolCompleto+"px"},1250);
-	}else
-	{
-		var movimientoArbolCompleto=parseInt(posicionConDezplasamiento) - limiteIzquierdoPantalla - anchoElemento;
-		$('#N00').animate({left:"-="+movimientoArbolCompleto+"px"},1250);
-	}
-}
-
-/*FUNCION QUE ACOMODA EL ARBOL PARA QUE NO SE VAYA DE PANTALLA*/
-function moverArbolParaScrollEstrella()
-{
-	var conteiner=document.getElementById("contenedor");
-	var posicionContenedor=positionEstrella(conteiner);
-	var limiteIzquierdoPantalla= ((posicionContenedor.left) + (anchoTotalNodo/2));
-	//busco el nodo mas extremo de la rama izquierda
-	var contenedor=document.getElementById("wrapperContenedor");
-	var hijoIzquierdo=document.getElementById("N10");
-	var idHijoExtremoIzquierdo=obtenerHijoMasIzquierdodelArbolEstrella(hijoIzquierdo);
-	var posicionReal = $('#'+idHijoExtremoIzquierdo).offset();
-	var posicionConDezplasamiento=parseInt(posicionReal.left)+parseInt(contenedor.scrollLeft);
-	if(parseInt(posicionConDezplasamiento) < limiteIzquierdoPantalla )
-	{
-		var movimientoArbolCompleto=(limiteIzquierdoPantalla - parseInt(posicionConDezplasamiento))+anchoElemento;
-		$('#N00').animate({left:"+="+movimientoArbolCompleto+"px"},1250,function(){dibujarEnlacesEstrella();});
-	}else
-	{
-		var movimientoArbolCompleto=parseInt(posicionConDezplasamiento) - limiteIzquierdoPantalla - anchoElemento;
-		$('#N00').animate({left:"-="+movimientoArbolCompleto+"px"},1250,function(){dibujarEnlacesEstrella();});
-	}
-}
 
 /*FUNCION RECURSIVA QUE OBTIENE EL NODO MAS EXTREMO IZQUIERDO DEL NODO QUE LLEGA COMO PARAMETRO*/
 function obtenerHijoMasIzquierdodelArbolEstrella(hijoIzquierdo)
@@ -1371,7 +1192,7 @@ function borrarElementoDeRaizEstrella(altura,nodo,posicionElemento)
 }
 
 /*FUNCION QUE BORRA UN ELEMENTO DE UN NODO HOJA SIN PRODUCIR UNDERFLOW*/
-function borrarElementoDeNodoHojaSinUnderEstrella(altura,nodo,posicionElemento)
+function borrarElementoDeNodoHojaSinUnderEstrella(altura,nodo,posicionElemento,noMensaje)
 {
 	var idElementoAEliminar=""+altura+nodo+posicionElemento;
 	var divElementoAEliminar=document.getElementById(idElementoAEliminar);
@@ -1386,11 +1207,14 @@ function borrarElementoDeNodoHojaSinUnderEstrella(altura,nodo,posicionElemento)
 			ordenarNodoEliminacionEstrella(altura,nodo,posicionElemento,elementoAEliminar);
 		}
 	}
-	var idNodoMensaje="N"+altura+nodo;
-	var nodoMensaje=document.getElementById(idNodoMensaje);
-	numeroNodoMensaje=nodoMensaje.style.zIndex;
-	mensaje="- Eliminaci\u00f3n del elemento "+elementoAEliminar+" del nodo "+numeroNodoMensaje;
-	mostrarMensajeOperacionEstrella(mensaje);
+	if(!noMensaje)
+	{
+		var idNodoMensaje="N"+altura+nodo;
+		var nodoMensaje=document.getElementById(idNodoMensaje);
+		numeroNodoMensaje=nodoMensaje.style.zIndex;
+		mensaje="- Eliminaci\u00f3n del elemento "+elementoAEliminar+" del nodo "+numeroNodoMensaje;
+		mostrarMensajeOperacionEstrella(mensaje);
+	}
 }
 
 /*FUNCION QUE DEJA EL NODO ORDENADO LUEGO DE ELIMINAR UN ELEMENTO*/
@@ -1644,9 +1468,9 @@ function redistribuirAIzqEstrella(altura,nodo,posicionElemento,elementoIntermedi
 	var nodoDivElementoHeramnoDerecho=idElementoHermanoDerecho.substr(1,idElementoHermanoDerecho.length-2);
 	var posicionDivElementoHermanoDerecho=idElementoHermanoDerecho.substr(idElementoHermanoDerecho.length-1);
 	//borro el elemento del hermano derecho que pasa al padre
-	borrarElementoDeNodoHojaSinUnderEstrella(alturaDivElementoHermanoDerecho,nodoDivElementoHeramnoDerecho,posicionDivElementoHermanoDerecho);
+	borrarElementoDeNodoHojaSinUnderEstrella(alturaDivElementoHermanoDerecho,nodoDivElementoHeramnoDerecho,posicionDivElementoHermanoDerecho,true);
 	//borro el elemento del padre que pasa al nodo en underflow
-	borrarElementoDeNodoHojaSinUnderEstrella(alturaDivElementoPadre,nodoDivElementoPadre,posicionDivElementoPadre);
+	borrarElementoDeNodoHojaSinUnderEstrella(alturaDivElementoPadre,nodoDivElementoPadre,posicionDivElementoPadre,true);
 	//inserto el elemento del hermano derecho en el padre
 	ordenarNodoEstrella(alturaDivElementoPadre,nodoDivElementoPadre,elementoHermanoDerecho);
 	//inserto el elemento del padre en el nodo en underflow
@@ -1660,7 +1484,6 @@ function redistribuirAIzqEstrella(altura,nodo,posicionElemento,elementoIntermedi
 	}
 	mostrarMensajeOperacionEstrella(mensaje);
 	habilitarBotonesEstrella();
-	ejecutarProximaAnimacionEstrella();
 }
 
 /*FUNCION QUE REDISTRIBUYE PORQUE UN NODO HA QUEDADO EN UNDERFLOW Y EL HERMANO IZQUIERDO PUEDE CEDER ELEMENTOS*/
@@ -1697,9 +1520,9 @@ function redistribuirADerEstrella(altura,nodo,posicionElemento,elementoIntermedi
 	var nodoDivElementoHermanoIzquierdo=idElementoHermanoIzquierdo.substr(1,idElementoHermanoIzquierdo.length-2);
 	var posicionDivElementoHermanoIzquierdo=idElementoHermanoIzquierdo.substr(idElementoHermanoIzquierdo.length-1);
 	//borro el elemento del hermano izquierdo que pasa al padre
-	borrarElementoDeNodoHojaSinUnderEstrella(alturaDivElementoHermanoIzquierdo,nodoDivElementoHermanoIzquierdo,posicionDivElementoHermanoIzquierdo);
+	borrarElementoDeNodoHojaSinUnderEstrella(alturaDivElementoHermanoIzquierdo,nodoDivElementoHermanoIzquierdo,posicionDivElementoHermanoIzquierdo,true);
 	//borro el elemento del padre que pasa al nodo en underflow
-	borrarElementoDeNodoHojaSinUnderEstrella(alturaDivElementoPadre,nodoDivElementoPadre,posicionDivElementoPadre);
+	borrarElementoDeNodoHojaSinUnderEstrella(alturaDivElementoPadre,nodoDivElementoPadre,posicionDivElementoPadre,true);
 	//inserto el elemento del hermano izquierdo en el padre
 	ordenarNodoEstrella(alturaDivElementoPadre,nodoDivElementoPadre,elementoHermanoIzquierdo);
 	//inserto el elemento del padre en el nodo en underflow
@@ -1713,7 +1536,6 @@ function redistribuirADerEstrella(altura,nodo,posicionElemento,elementoIntermedi
 	}
 	mostrarMensajeOperacionEstrella(mensaje);
 	habilitarBotonesEstrella();
-	ejecutarProximaAnimacionEstrella();
 }
 
 
@@ -1751,9 +1573,9 @@ function redistribuirAIzqConHijosEstrella(altura,nodo,posicionElemento,elementoI
 	var nodoDivElementoHeramnoDerecho=idElementoHermanoDerecho.substr(1,idElementoHermanoDerecho.length-2);
 	var posicionDivElementoHermanoDerecho=idElementoHermanoDerecho.substr(idElementoHermanoDerecho.length-1);
 	//borro el elemento del hermano derecho que pasa al padre
-	borrarElementoDeNodoHojaSinUnderEstrella(alturaDivElementoHermanoDerecho,nodoDivElementoHeramnoDerecho,posicionDivElementoHermanoDerecho);
+	borrarElementoDeNodoHojaSinUnderEstrella(alturaDivElementoHermanoDerecho,nodoDivElementoHeramnoDerecho,posicionDivElementoHermanoDerecho,true);
 	//borro el elemento del padre que pasa al nodo en underflow
-	borrarElementoDeNodoHojaSinUnderEstrella(alturaDivElementoPadre,nodoDivElementoPadre,posicionDivElementoPadre);
+	borrarElementoDeNodoHojaSinUnderEstrella(alturaDivElementoPadre,nodoDivElementoPadre,posicionDivElementoPadre,true);
 	//inserto el elemento del hermano derecho en el padre
 	ordenarNodoEstrella(alturaDivElementoPadre,nodoDivElementoPadre,elementoHermanoDerecho);
 	//inserto el elemento del padre en el nodo en underflow
@@ -1816,9 +1638,9 @@ function redistribuirADerConHijosEstrella(altura,nodo,posicionElemento,elementoI
 	var nodoDivElementoHermanoIzquierdo=idElementoHermanoIzquierdo.substr(1,idElementoHermanoIzquierdo.length-2);
 	var posicionDivElementoHermanoIzquierdo=idElementoHermanoIzquierdo.substr(idElementoHermanoIzquierdo.length-1);
 	//borro el elemento del hermano izquierdo que pasa al padre
-	borrarElementoDeNodoHojaSinUnderEstrella(alturaDivElementoHermanoIzquierdo,nodoDivElementoHermanoIzquierdo,posicionDivElementoHermanoIzquierdo);
+	borrarElementoDeNodoHojaSinUnderEstrella(alturaDivElementoHermanoIzquierdo,nodoDivElementoHermanoIzquierdo,posicionDivElementoHermanoIzquierdo,true);
 	//borro el elemento del padre que pasa al nodo en underflow
-	borrarElementoDeNodoHojaSinUnderEstrella(alturaDivElementoPadre,nodoDivElementoPadre,posicionDivElementoPadre);
+	borrarElementoDeNodoHojaSinUnderEstrella(alturaDivElementoPadre,nodoDivElementoPadre,posicionDivElementoPadre,true);
 	//inserto el elemento del hermano izquierdo en el padre
 	ordenarNodoEstrella(alturaDivElementoPadre,nodoDivElementoPadre,elementoHermanoIzquierdo);
 	//inserto el elemento del padre en el nodo en underflow
@@ -1856,12 +1678,12 @@ function buscarDivElementoDivisorEstrella(contenedor,elemento)
 	var elementoADevolver;
 	for(var x=1;x<=maxElementos;x++)
 	{
-		if(divActual.firstChild.nodeValue == elemento)
+		if(divActual && divActual.firstChild && divActual.firstChild.nodeValue == elemento)
 		{
 			elementoADevolver=divActual.id;
 			break;
 		}
-		if(divActual.nextSibling!=undefined)
+		if(divActual && divActual.nextSibling!=undefined)
 		{
 			divActual=divActual.nextSibling.nextSibling;
 		}
@@ -2677,7 +2499,7 @@ function pasarElementoANodoDerecho(altura,nodo,posicion,elementoIntermedioPadre)
 	//borro el elemento del nodo en overflow
 	nodoAInsertar.removeChild(nodoAInsertar.lastChild);
 	//borro el elemento de la raiz que pasara al nodo derecho
-	borrarElementoDeNodoHojaSinUnderEstrella(alturaDivElementoPadre,nodoDivElementoPadre,posicionDivElementoPadre);
+	borrarElementoDeNodoHojaSinUnderEstrella(alturaDivElementoPadre,nodoDivElementoPadre,posicionDivElementoPadre,true);
 	//inserto el ultimo elemento del nodo en overflow en el padre
 	ordenarNodoEstrella(alturaDivElementoPadre,nodoDivElementoPadre,numeroMasGrande);
 	//inserto el elemento del padre en el nodo derecho
@@ -2948,7 +2770,7 @@ elementoNuevo.style.color=color_texto_nodo;
 	var alturaDivElementoPadre=idDivElementoPadre[0];
 	var nodoDivElementoPadre=idDivElementoPadre.substr(1,idDivElementoPadre.length-2);
 	var posicionDivElementoPadre=idDivElementoPadre.substr(idDivElementoPadre.length-1);
-	borrarElementoDeNodoHojaSinUnderEstrella(alturaDivElementoPadre,nodoDivElementoPadre,posicionDivElementoPadre);
+	borrarElementoDeNodoHojaSinUnderEstrella(alturaDivElementoPadre,nodoDivElementoPadre,posicionDivElementoPadre,true);
 	//borro los del nodo derecho
 	var nodoElemento=nodoDerecho.firstChild;
 	for(var x=0;x<=nodoDerecho.childNodes.length-1;x++)
@@ -3010,7 +2832,11 @@ elementoNuevo.style.color=color_texto_nodo;
 	 }
 	 //elimino el nodo total
 	 idContenedorNodoOver=contenedorNodoOver.id;
-	 setTimeout("borrarNodoTotalADerecha(idContenedorNodoOver)",velocidad_transicion);
+	 (function(idContOver) {
+		 setTimeout(function() {
+			 borrarNodoTotalADerecha(idContOver);
+		 }, velocidad_transicion);
+	 })(idContenedorNodoOver);
 	 
 }
 
@@ -3141,12 +2967,12 @@ function pasarElementoANodoIzquierdo(altura,nodo,posicion,elementoIntermedioPadr
 	var alturaDivElementoRota=idElementoARotar[0];
 	var nodoDivElementoRota=idElementoARotar.substr(1,idElementoARotar.length-2);
 	var posicionDivElementoRota=idElementoARotar.substr(idElementoARotar.length-1);
-	borrarElementoDeNodoHojaSinUnderEstrella(alturaDivElementoRota,nodoDivElementoRota,posicionDivElementoRota);
+	borrarElementoDeNodoHojaSinUnderEstrella(alturaDivElementoRota,nodoDivElementoRota,posicionDivElementoRota,true);
 	var elementoUltimo=nodoAInsertar.lastChild.lastChild.nodeValue;
 	nodoAInsertar.removeChild(nodoAInsertar.lastChild);
 	nodoAInsertar.lastChild.previousSibling.appendChild(document.createTextNode(elementoUltimo));
 	//borro el elemento de la raiz que pasara al nodo derecho
-	borrarElementoDeNodoHojaSinUnderEstrella(alturaDivElementoPadre,nodoDivElementoPadre,posicionDivElementoPadre);
+	borrarElementoDeNodoHojaSinUnderEstrella(alturaDivElementoPadre,nodoDivElementoPadre,posicionDivElementoPadre,true);
 	//inserto el primer elemento del nodo en overflow en el padre
 	ordenarNodoEstrella(alturaDivElementoPadre,nodoDivElementoPadre,numeroMasChico);
 	//inserto el elemento del padre en el nodo izquierdo
@@ -3420,7 +3246,7 @@ elementoNuevo.style.color=color_texto_nodo;
 	var alturaDivElementoPadre=idDivElementoPadre[0];
 	var nodoDivElementoPadre=idDivElementoPadre.substr(1,idDivElementoPadre.length-2);
 	var posicionDivElementoPadre=idDivElementoPadre.substr(idDivElementoPadre.length-1);
-	borrarElementoDeNodoHojaSinUnderEstrella(alturaDivElementoPadre,nodoDivElementoPadre,posicionDivElementoPadre);
+	borrarElementoDeNodoHojaSinUnderEstrella(alturaDivElementoPadre,nodoDivElementoPadre,posicionDivElementoPadre,true);
 	//borro los del nodo derecho
 	var nodoElemento=nodoIzquierdo.firstChild;
 	for(var x=0;x<=nodoIzquierdo.childNodes.length-1;x++)
@@ -3485,7 +3311,11 @@ elementoNuevo.style.color=color_texto_nodo;
 	 }
 	 //elimino el nodo total
 	 idContenedorNodoOverIzquierda=contenedorNodoOver.id;
-	 setTimeout("borrarNodoTotalAIzquierda(idContenedorNodoOverIzquierda)",velocidad_transicion);
+	 (function(idContOverIzqa) {
+		 setTimeout(function() {
+			 borrarNodoTotalAIzquierda(idContOverIzqa);
+		 }, velocidad_transicion);
+	 })(idContenedorNodoOverIzquierda);
 	 
 }
 
@@ -3887,9 +3717,9 @@ elementoNuevo.style.color=color_texto_nodo;
 	var alturaDivPrimerDivisor=idDivElementoPadre[0];
 	var nodoDivPrimerDivisor=idDivElementoPadre.substr(1,idDivElementoPadre.length-2);
 	var posicionDivPrimerDivisor=idDivElementoPadre.substr(idDivElementoPadre.length-1);
-	borrarElementoDeNodoHojaSinUnderEstrella(alturaDivPrimerDivisor,nodoDivPrimerDivisor,posicionDivPrimerDivisor);
+	borrarElementoDeNodoHojaSinUnderEstrella(alturaDivPrimerDivisor,nodoDivPrimerDivisor,posicionDivPrimerDivisor,true);
 	//borro el segundo divisor mandandole como parametro el div del primer divisor porque al haber borrado el primero, el segndo toma el id de este
-	borrarElementoDeNodoHojaSinUnderEstrella(alturaDivPrimerDivisor,nodoDivPrimerDivisor,posicionDivPrimerDivisor);
+	borrarElementoDeNodoHojaSinUnderEstrella(alturaDivPrimerDivisor,nodoDivPrimerDivisor,posicionDivPrimerDivisor,true);
 	//distribuyo los elementos
 	var primerNodo=nodoIzquierdo;
 	var auxPrimerNodo=primerNodo.firstChild.nextSibling;
@@ -3948,7 +3778,11 @@ elementoNuevo.style.color=color_texto_nodo;
 	 }
 	 //elimino el nodo total
 	 idDivAEliminarHijo=contenedorNodoOver.id;
-	 setTimeout("borrarNodoTotalTresACuatro(idDivAEliminarHijo)",velocidad_transicion);
+	 (function(idDivAElim) {
+		 setTimeout(function() {
+			 borrarNodoTotalTresACuatro(idDivAElim);
+		 }, velocidad_transicion);
+	 })(idDivAEliminarHijo);
 }
 
 

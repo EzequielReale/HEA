@@ -2,6 +2,7 @@
     <head>
         <meta charset="utf-8">
         <title>HEA - Herramienta de Software para enseñanza de árboles.</title>
+        <script src="js/helperArbol.js" type="text/javascript"></script>
         <script src="js/arbolb.js" type="text/javascript"></script>
         <script src="js/arbolBMas.js" type="text/javascript"></script>
         <script src="js/arbolBEstrella.js" type="text/javascript"></script>
@@ -41,20 +42,15 @@
 						{
 							document.getElementById('tipoArbol').selectedIndex=0;
 							$("#opcionesArbolEstrella").addClass("nadaEstrella").removeClass("todoEstrella");
+						}else if(tipoArbol=="arbolB+")//se intenta crear un arbol B+
+						{
+							document.getElementById('tipoArbol').selectedIndex=1;
+							$("#opcionesArbolEstrella").addClass("nadaEstrella").removeClass("todoEstrella");
 						}else
 						{
-							if(tipoArbol=="arbolB+")//se intenta crear un arbol B+
-							{
-								document.getElementById('tipoArbol').selectedIndex=1;
-								 $("#opcionesArbolEstrella").addClass("nadaEstrella").removeClass("todoEstrella");
-							}else
-							{
-								formulario.politica[indice_politica].checked=true;
-							}
+							formulario.politica[indice_politica].checked=true;
 						}
-						
 					}
-
 				}
 			}
             $(document).ready(function(){
@@ -110,25 +106,15 @@
                    });
 				  $(".velocidad").change(function() {
 					  var valorVelocidad = $(this).val();
-                      if (valorVelocidad != '') {
-                          if(valorVelocidad == 'velocidadAlta')
-						  {
-                             velocidad_transicion=1000;
-                          }else
-						  {
-                             if(valorVelocidad == 'velocidadMedia')
-						  	{
-                             	velocidad_transicion=7000;
-                          	}else
-							{
-								 if(valorVelocidad == 'velocidadBaja')
-						  		{
-                             		velocidad_transicion=11000;
-                          		}							
-							}
-                          }
-                     }
-                   });
+					  var velocidades = {
+						  'velocidadAlta': 1000,
+						  'velocidadMedia': 7000,
+						  'velocidadBaja': 11000
+					  };
+					  if (valorVelocidad && velocidades[valorVelocidad] !== undefined) {
+						  velocidad_transicion = velocidades[valorVelocidad];
+					  }
+				   });
                   $("#cambiarVista").click(function() { 
                       if(modo=="pantallaPartida")
                       {

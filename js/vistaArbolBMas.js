@@ -1,5 +1,14 @@
 document.write("<script type='text/javascript' src='js/jquery-1.3.2.min.js'></script>");
 document.write("<script type='text/javascript' src='js/jquery-ui-1.7.2.custom.min.js'></script>");
+
+// Mappings to shared helper functions in helperArbol.js
+var borrarEnlacesBMas = sharedBorrarEnlaces;
+function mostrarMensajeOperacionBMas(mensaje) { sharedMostrarMensajeOperacion(mensaje, ejecutarProximaAnimacionBMas); }
+function efectoTitilacionBMas(idNodoATitilar) { sharedEfectoTitilacion(idNodoATitilar, ejecutarProximaAnimacionBMas); }
+function decrementarAlturaBMas(nodo) { sharedDecrementarAltura(nodo, decrementarAlturaBMas); }
+function modificarAlturaHijosRaizBMas(nodo) { sharedModificarAlturaHijosRaiz(nodo, modificarAlturaHijosRaizBMas); }
+function moverArbolParaScrollBMas() { sharedMoverArbolParaScroll(obtenerHijoMasIzquierdodelArbolBMas, dibujarEnlacesBMas); }
+
 function marcarCaminoBusquedaBMas(elemento,ultimoElemento,existeElemento)
 {
 	for(var x=0;x<=vectorCaminoBMas.length;x++)
@@ -278,11 +287,7 @@ nuevoDiv.style.color=color_texto_nodo;
 	efectoTitilacionBMas(idNodoAInsertar);
 }
 
-/*FUNCION QUE HACE TITILAR EL ELEMENTO CON ID IGUAL A IDNODOATITILAR*/
-function efectoTitilacionBMas(idNodoATitilar)
-{
-	$("#"+idNodoATitilar+"").effect("pulsate",{times:5},700,ejecutarProximaAnimacionBMas);
-}
+
 
 /*FUNCION QUE MUESTRA EN EL GRAFICO CUANDO SE PARTE LA RAIZ DEL ARBOL POR EFECTO DE UN SOBREFLUJO*/
 function partirRaizBMas(elementoAPromocionar)
@@ -355,56 +360,7 @@ function partirRaizBMas(elementoAPromocionar)
 	mostrarMensajeOperacionBMas(mensaje);
 }
 
-/*FUNCION QUE BORRA LAS LINEAS DEL ARBOL REINICIANDO EL CANVAS - MODIFICANDO EL WIDTH SE REINICIA EL CANVAS*/
-function borrarEnlacesBMas()
-{
-	borrarEnlacesConAjuste(divCanvas);
-}
 
-/*FUNCION QUE PONE EN 2 LA ALTURA DE TODOS LOS NODOS QUE SE ENCONTRABAN EN EL NIVEL 1 - RECORDAR QUE LA ALTURA ESTA INDICADA EN EL PRIMER DIGITO DEL ID DE CADA NODO*/
-function modificarAlturaHijosRaizBMas(nodo)
-{
-	var idNodo=nodo.id;
-	var alturaActual=idNodo[1];
-	var alturaIncrementada=parseInt(alturaActual)+1;
-	nodo.id="N"+alturaIncrementada+idNodo.substr(2,idNodo.length-2);
-	idNodo=nodo.id;
-	$("#"+idNodo).find("div").each(function(i){
-			var idActual=$(this).attr("id");
-			var primerPos=idActual[0];
-			if(primerPos=="E")
-			{
-				var alturaElemento=idActual[1];
-				var alturaElementoIncrementada=parseInt(alturaElemento)+1;
-				var valor="E"+alturaElementoIncrementada+idActual.substr(2,idActual.length-2);
-				$(this).attr("id",valor);
-			}else
-			{
-				if(primerPos=="P")
-				{
-					var alturaPuntero=idActual[1];
-					var alturaPunteroIncrementada=parseInt(alturaPuntero)+1;
-					var valor="P"+alturaPunteroIncrementada+idActual.substr(2,idActual.length-3)+idActual.substr(idActual.length-1);
-					$(this).attr("id",valor);
-				}else
-				{
-					if(primerPos=="N")
-					{
-						var alturaActual=idActual[1];
-						var alturaIncrementada=parseInt(alturaActual)+1;
-						var valor="N"+alturaIncrementada+idActual.substr(2,idActual.length-2);
-						$(this).attr("id",valor);
-					}else
-					{
-						var alturaContenido=idActual[0];
-						var alturaContenidoIncrementada=parseInt(alturaContenido)+1;
-						var valor=alturaContenidoIncrementada+idActual.substr(1,idActual.length-2)+idActual.substr(idActual.length-1);
-						$(this).attr("id",valor);
-					}
-				}
-			}
-        })
-}
 
 /*FUNCION QUE CREA UN NUEVO DIV QUE REPRESENTA UN NUEVO NODO EN EL ARBOL*/
 function crearNuevoNodoBMas(numeroNodo,nuevoTop,nuevoLeft,posicionNodo)
@@ -649,47 +605,7 @@ function finalizarDistribucionBMas(idNodoOverFlow,idNodoIzquierdo,idNodoDerecho,
 	
 }
 
-/*FUNCION QUE ACOMODA EL ARBOL PARA QUE NO SE VAYA DE PANTALLA*/
-function moverArbolParaScrollBMas()
-{
-	var conteiner=document.getElementById("contenedor");
-	var posicionContenedor=positionBMas(conteiner);
-	var limiteIzquierdoPantalla= ((posicionContenedor.left) + (anchoTotalNodo/2));
-	//busco el nodo mas extremo de la rama izquierda
-	var contenedor=document.getElementById("wrapperContenedor");
-	var hijoIzquierdo=document.getElementById("N10");
-	var idHijoExtremoIzquierdo=obtenerHijoMasIzquierdodelArbolBMas(hijoIzquierdo);
-	var posicionReal = $('#'+idHijoExtremoIzquierdo).offset();
-	var posicionConDezplasamiento=parseInt(posicionReal.left)+parseInt(contenedor.scrollLeft);
-	if(parseInt(posicionConDezplasamiento) < limiteIzquierdoPantalla )
-	{
-		var movimientoArbolCompleto=(limiteIzquierdoPantalla - parseInt(posicionConDezplasamiento))+anchoElemento;
-		$('#N00').animate({left:"+="+movimientoArbolCompleto+"px"},1250,function(){dibujarEnlacesBMas();});
-	}else
-	{
-		var movimientoArbolCompleto=parseInt(posicionConDezplasamiento) - limiteIzquierdoPantalla - anchoElemento;
-		$('#N00').animate({left:"-="+movimientoArbolCompleto+"px"},1250,function(){dibujarEnlacesBMas();});
-	}
-	return true;
-}
 
-/*FUNCION QUE DEVUELVE LA POSICION REAL DE UN ELEMENTO EN LA PANTALLA (POSICION ABSOLUTA)*/
-function positionBMas(element) 
-{
-	if (typeof element == "string")
-		element = document.getElementById(element)
-	if (!element) 
-		return { top:0,left:0 };
-	var y = 0;
-	var x = 0;
-	while (element.offsetParent) 
-	{
-		x += element.offsetLeft;
-		y += element.offsetTop;
-		element = element.offsetParent;
-	}
-	return {top:y,left:x};
-}
 
 /*FUNCION RECURSIVA QUE OBTIENE EL NODO MAS EXTREMO IZQUIERDO DEL NODO QUE LLEGA COMO PARAMETRO*/
 function obtenerHijoMasIzquierdodelArbolBMas(hijoIzquierdo)
@@ -704,24 +620,7 @@ function obtenerHijoMasIzquierdodelArbolBMas(hijoIzquierdo)
 	}
 }
 
-/*FUNCION QUE MUESTRA EN EL HISTORIAL EL MENSAJE RECIBIDO COMO PARAMETRO*/
-function mostrarMensajeOperacionBMas(mensaje)
-{
-	var divExplicacion=document.getElementById('explicacionHistorial');
-	if(divExplicacion.hasChildNodes())
-	{
-		var primerExplicacion=divExplicacion.firstChild;
-		var parrafoNuevo=document.createElement('p');
-		parrafoNuevo.appendChild(document.createTextNode(mensaje));
-		divExplicacion.insertBefore(parrafoNuevo,primerExplicacion);
-	}else
-	{
-		var parrafoNuevo=document.createElement('p');
-		parrafoNuevo.appendChild(document.createTextNode(mensaje));
-		divExplicacion.appendChild(parrafoNuevo);
-	}
-	ejecutarProximaAnimacionBMas();
-}
+
 
 /*FUNCION QUE DIBUJA LOS ENLACES ENTRE LOS NODOS DEL ULTIMO NIVEL POR TRATARSE DE UN ARBOLB+ */
 //function dibujarEnlaceEntreNodosUltimoNivel(divNodo,contexto,posicionContenedor)
@@ -1285,7 +1184,7 @@ function centrarArbolBMas(divPadre)
 //**********************OPERACIONES DE BORRADO******************************************************************************
 
 /*FUNCION QUE BORRA UN ELEMENTO DE UN NODO HOJA SIN PRODUCIR UNDERFLOW*/
-function borrarElementoDeNodoHojaSinUnderBMas(altura,nodo,posicionElemento)
+function borrarElementoDeNodoHojaSinUnderBMas(altura,nodo,posicionElemento,noMensaje)
 {
 	var idElementoAEliminar=""+altura+nodo+posicionElemento;
 	var divElementoAEliminar=document.getElementById(idElementoAEliminar);
@@ -1300,9 +1199,12 @@ function borrarElementoDeNodoHojaSinUnderBMas(altura,nodo,posicionElemento)
 			ordenarNodoEliminacionBMas(altura,nodo,posicionElemento,elementoAEliminar);
 		}
 	}
-	var numeroNodo=parseInt(nodo)+1;
-	var mensaje="- Eliminaci\u00f3n del elemento "+elementoAEliminar;
-	mostrarMensajeOperacionBMas(mensaje);
+	if(!noMensaje)
+	{
+		var numeroNodo=parseInt(nodo)+1;
+		var mensaje="- Eliminaci\u00f3n del elemento "+elementoAEliminar;
+		mostrarMensajeOperacionBMas(mensaje);
+	}
 }
 
 
@@ -1415,9 +1317,9 @@ function redistribuirAIzqBMas(altura,nodo,posicionElemento,elementoIntermedioPad
 	var nodoDivElementoPadre=idDivElementoPadre.substr(1,idDivElementoPadre.length-2);
 	var posicionDivElementoPadre=idDivElementoPadre.substr(idDivElementoPadre.length-1);
 	//borro el elemento del hermano derecho que pasa al nodo en underflow
-	borrarElementoDeNodoHojaSinUnderBMas(alturaDivElementoHermanoDerecho,nodoDivElementoHeramnoDerecho,posicionDivElementoHermanoDerecho);
+	borrarElementoDeNodoHojaSinUnderBMas(alturaDivElementoHermanoDerecho,nodoDivElementoHeramnoDerecho,posicionDivElementoHermanoDerecho,true);
 	//borro el elemento del padre
-	borrarElementoDeNodoHojaSinUnderBMas(alturaDivElementoPadre,nodoDivElementoPadre,posicionDivElementoPadre);
+	borrarElementoDeNodoHojaSinUnderBMas(alturaDivElementoPadre,nodoDivElementoPadre,posicionDivElementoPadre,true);
 	//inserto el elemento del hermano derecho en el nodo en underflow
 	ordenarNodoBMas(altura,nodo,elementoHermanoDerecho);
 	//inserto el elemento siguiente del hermano derecho como copia en el padre
@@ -1431,7 +1333,6 @@ function redistribuirAIzqBMas(altura,nodo,posicionElemento,elementoIntermedioPad
 	}
 	mostrarMensajeOperacionBMas(mensaje);
 	habilitarBotonesBMas();
-	ejecutarProximaAnimacionBMas();
 }
 
 /*FUNCION QUE DEVUELVE EL ELEMENTO DEL PADRE QUE HACE DE DIVISOR ENTRE DOS NODOS*/
@@ -1441,12 +1342,12 @@ function buscarDivElementoDivisorBMas(contenedor,elemento)
 	var elementoADevolver;
 	for(var x=1;x<=maxElementos;x++)
 	{
-		if(divActual.firstChild.nodeValue == elemento)
+		if(divActual && divActual.firstChild && divActual.firstChild.nodeValue == elemento)
 		{
 			elementoADevolver=divActual.id;
 			break;
 		}
-		if(divActual.nextSibling!=undefined)
+		if(divActual && divActual.nextSibling!=undefined)
 		{
 			divActual=divActual.nextSibling.nextSibling;
 		}
@@ -1514,7 +1415,7 @@ function fusionConHermanoDerechoBMas(altura,nodo,posicionElemento,elementoInterm
 		if((padreNodos.childNodes.length==3)&&(altura==1))//el padre tiene solo dos hijos que son los que estan fusionando y estan en la altura uno
 		{
 			//borro el elemento del padre que era una copia
-			borrarElementoDeNodoHojaSinUnderBMas(0,0,0);
+			borrarElementoDeNodoHojaSinUnderBMas(0,0,0,true);
 			//paso los elementos de los nodos que fusionan al padre
 			pasarElementosDeNodoBMas(contenedorElementos,contenedorElementosPadre);
 			pasarElementosDeNodoBMas(contenedorElementosHermanoDerecho,contenedorElementosPadre);
@@ -1729,50 +1630,7 @@ function decrementarIdAHermanosPosterioresBMas(numeroNodo,altura)
 }
 
 
-/*FUNCION QUE DECREMENTA LA ALTURA DEL NODO QUE LLEGA COMO PARAMETRO Y TODOS SUS HIJOS. LA ALTURA ES EL PRIMER DIGITO DEL ID DE CADA ELEMENTO QUE REPRESENTA UN NODO*/
-function decrementarAlturaBMas(nodo)
-{
-	var idNodo=nodo.id;
-	var alturaActual=idNodo[1];
-	var alturaDecrementada=parseInt(alturaActual)-1;
-	nodo.id="N"+alturaDecrementada+idNodo.substr(2,idNodo.length-2);
-	idNodo=nodo.id;
-	$("#"+idNodo).find("div").each(function(i){
-			var idActual=$(this).attr("id");
-			var primerPos=idActual[0];
-			if(primerPos=="E")
-			{
-				var alturaElemento=idActual[1];
-				var alturaElementoDecrementada=parseInt(alturaElemento)-1;
-				var valor="E"+alturaElementoDecrementada+idActual.substr(2,idActual.length-2);
-				$(this).attr("id",valor);
-			}else
-			{
-				if(primerPos=="P")
-				{
-					var alturaPuntero=idActual[1];
-					var alturaPunteroDecrementada=parseInt(alturaPuntero)-1;
-					var valor="P"+alturaPunteroDecrementada+idActual.substr(2,idActual.length-3)+idActual.substr(idActual.length-1);
-					$(this).attr("id",valor);
-				}else
-				{
-					if(primerPos=="N")
-					{
-						var alturaActual=idActual[1];
-						var alturaDecrementada=parseInt(alturaActual)-1;
-						var valor="N"+alturaDecrementada+idActual.substr(2,idActual.length-2);
-						$(this).attr("id",valor);
-					}else
-					{
-						var alturaContenido=idActual[0];
-						var alturaContenidoDecrementada=parseInt(alturaContenido)-1;
-						var valor=alturaContenidoDecrementada+idActual.substr(1,idActual.length-2)+idActual.substr(idActual.length-1);
-						$(this).attr("id",valor);
-					}
-				}
-			}
-        })
-}
+
 
 /*FUNCION QUE BORRA UN ELEMENTO PRODUCIENDOSE UNDERFLOW Y EL HERMANO DERECHO PUEDE CEDERLE UN ELEMENTO*/
 function borrarElementoDeNodoIntermedioConUnderAIzqBMas(altura,nodo,posicionElemento,elementoIntermedioPadre)
@@ -1857,9 +1715,9 @@ function redistribuirAIzqConHijosBMas(altura,nodo,posicionElemento,elementoInter
 	var nodoDivElementoHeramnoDerecho=idElementoHermanoDerecho.substr(1,idElementoHermanoDerecho.length-2);
 	var posicionDivElementoHermanoDerecho=idElementoHermanoDerecho.substr(idElementoHermanoDerecho.length-1);
 	//borro el elemento del hermano derecho que pasa al padre
-	borrarElementoDeNodoHojaSinUnderBMas(alturaDivElementoHermanoDerecho,nodoDivElementoHeramnoDerecho,posicionDivElementoHermanoDerecho);
+	borrarElementoDeNodoHojaSinUnderBMas(alturaDivElementoHermanoDerecho,nodoDivElementoHeramnoDerecho,posicionDivElementoHermanoDerecho,true);
 	//borro el elemento del padre que pasa al nodo en underflow
-	borrarElementoDeNodoHojaSinUnderBMas(alturaDivElementoPadre,nodoDivElementoPadre,posicionDivElementoPadre);
+	borrarElementoDeNodoHojaSinUnderBMas(alturaDivElementoPadre,nodoDivElementoPadre,posicionDivElementoPadre,true);
 	//inserto el elemento del hermano derecho en el padre
 	ordenarNodoBMas(alturaDivElementoPadre,nodoDivElementoPadre,elementoHermanoDerecho);
 	//inserto el elemento del padre en el nodo en underflow
@@ -1985,9 +1843,9 @@ function redistribuirADerBMas(altura,nodo,posicionElemento,elementoIntermedioPad
 	var nodoDivElementoHermanoIzquierdo=idElementoHermanoIzquierdo.substr(1,idElementoHermanoIzquierdo.length-2);
 	var posicionDivElementoHermanoIzquierdo=idElementoHermanoIzquierdo.substr(idElementoHermanoIzquierdo.length-1);
 	//borro el elemento del hermano izquierdo que pasa al padre
-	borrarElementoDeNodoHojaSinUnderBMas(alturaDivElementoHermanoIzquierdo,nodoDivElementoHermanoIzquierdo,posicionDivElementoHermanoIzquierdo);
+	borrarElementoDeNodoHojaSinUnderBMas(alturaDivElementoHermanoIzquierdo,nodoDivElementoHermanoIzquierdo,posicionDivElementoHermanoIzquierdo,true);
 	//borro el elemento del padre 
-	borrarElementoDeNodoHojaSinUnderBMas(alturaDivElementoPadre,nodoDivElementoPadre,posicionDivElementoPadre);
+	borrarElementoDeNodoHojaSinUnderBMas(alturaDivElementoPadre,nodoDivElementoPadre,posicionDivElementoPadre,true);
 	//inserto el elemento del hermano izquierdo en el padre
 	ordenarNodo(alturaDivElementoPadre,nodoDivElementoPadre,elementoHermanoIzquierdo);
 	//inserto el elemento del hermanoIzquierdo en el nodo en underflow
@@ -2001,7 +1859,6 @@ function redistribuirADerBMas(altura,nodo,posicionElemento,elementoIntermedioPad
 	}
 	mostrarMensajeOperacionBMas(mensaje);
 	habilitarBotonesBMas();
-	ejecutarProximaAnimacionBMas();
 }
 
 /*FUNCION QUE BORRA UN ELEMENTO PRODUCIENDOSE UNDERFLOW Y EL HERMANO IZQUIERDO PUEDE CEDERLE UN ELEMENTO*/
@@ -2085,9 +1942,9 @@ function redistribuirADerConHijosBMas(altura,nodo,posicionElemento,elementoInter
 	var nodoDivElementoHermanoIzquierdo=idElementoHermanoIzquierdo.substr(1,idElementoHermanoIzquierdo.length-2);
 	var posicionDivElementoHermanoIzquierdo=idElementoHermanoIzquierdo.substr(idElementoHermanoIzquierdo.length-1);
 	//borro el elemento del hermano izquierdo que pasa al padre
-	borrarElementoDeNodoHojaSinUnderBMas(alturaDivElementoHermanoIzquierdo,nodoDivElementoHermanoIzquierdo,posicionDivElementoHermanoIzquierdo);
+	borrarElementoDeNodoHojaSinUnderBMas(alturaDivElementoHermanoIzquierdo,nodoDivElementoHermanoIzquierdo,posicionDivElementoHermanoIzquierdo,true);
 	//borro el elemento del padre que pasa al nodo en underflow
-	borrarElementoDeNodoHojaSinUnderBMas(alturaDivElementoPadre,nodoDivElementoPadre,posicionDivElementoPadre);
+	borrarElementoDeNodoHojaSinUnderBMas(alturaDivElementoPadre,nodoDivElementoPadre,posicionDivElementoPadre,true);
 	//inserto el elemento del hermano izquierdo en el padre
 	ordenarNodoBMas(alturaDivElementoPadre,nodoDivElementoPadre,elementoHermanoIzquierdo);
 	//inserto el elemento del padre en el nodo en underflow
@@ -2176,7 +2033,7 @@ function fusionConHermanoIzquierdoBMas(altura,nodo,posicionElemento,elementoInte
 		if((padreNodos.childNodes.length==3)&&(altura==1))//el padre tiene solo dos hijos que son los que estan fusionando
 		{
 			//borro el elemento del padre que era una copia
-			borrarElementoDeNodoHojaSinUnderBMas(0,0,0);
+			borrarElementoDeNodoHojaSinUnderBMas(0,0,0,true);
 			//paso los elementos de los nodos que fusionan al padre
 			pasarElementosDeNodoBMas(contenedorElementos,contenedorElementosPadre);
 			pasarElementosDeNodoBMas(contenedorElementosHermanoIzquierdo,contenedorElementosPadre);
