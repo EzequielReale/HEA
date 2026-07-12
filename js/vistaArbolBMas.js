@@ -358,7 +358,7 @@ function partirRaizBMas(elementoAPromocionar)
 /*FUNCION QUE BORRA LAS LINEAS DEL ARBOL REINICIANDO EL CANVAS - MODIFICANDO EL WIDTH SE REINICIA EL CANVAS*/
 function borrarEnlacesBMas()
 {
-	divCanvas.width=divCanvas.width;
+	borrarEnlacesConAjuste(divCanvas);
 }
 
 /*FUNCION QUE PONE EN 2 LA ALTURA DE TODOS LOS NODOS QUE SE ENCONTRABAN EN EL NIVEL 1 - RECORDAR QUE LA ALTURA ESTA INDICADA EN EL PRIMER DIGITO DEL ID DE CADA NODO*/
@@ -720,6 +720,7 @@ function mostrarMensajeOperacionBMas(mensaje)
 		parrafoNuevo.appendChild(document.createTextNode(mensaje));
 		divExplicacion.appendChild(parrafoNuevo);
 	}
+	ejecutarProximaAnimacionBMas();
 }
 
 /*FUNCION QUE DIBUJA LOS ENLACES ENTRE LOS NODOS DEL ULTIMO NIVEL POR TRATARSE DE UN ARBOLB+ */
@@ -909,7 +910,7 @@ function dibujarEnlaceEntreNodosBMas(divPadre,posicionContenedor)
 /*FUNCION QUE DIBUJA LAS LINEAS ENTRE LOS NODOS UTILIZANDO CANVAS HTML5*/
 function dibujarEnlacesBMas()
 {
-	divCanvas.width =divCanvas.width;
+	ajustarTamanioCanvas(divCanvas);
 	var container=document.getElementById("contenedor");
 	var posicionContenedor=position(container);
 	contexto.beginPath();
@@ -1430,6 +1431,7 @@ function redistribuirAIzqBMas(altura,nodo,posicionElemento,elementoIntermedioPad
 	}
 	mostrarMensajeOperacionBMas(mensaje);
 	habilitarBotonesBMas();
+	ejecutarProximaAnimacionBMas();
 }
 
 /*FUNCION QUE DEVUELVE EL ELEMENTO DEL PADRE QUE HACE DE DIVISOR ENTRE DOS NODOS*/
@@ -1999,6 +2001,7 @@ function redistribuirADerBMas(altura,nodo,posicionElemento,elementoIntermedioPad
 	}
 	mostrarMensajeOperacionBMas(mensaje);
 	habilitarBotonesBMas();
+	ejecutarProximaAnimacionBMas();
 }
 
 /*FUNCION QUE BORRA UN ELEMENTO PRODUCIENDOSE UNDERFLOW Y EL HERMANO IZQUIERDO PUEDE CEDERLE UN ELEMENTO*/

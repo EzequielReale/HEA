@@ -1,5 +1,36 @@
 var arbol;
 
+function ajustarTamanioCanvas(canvas) {
+	var maxRight = 0;
+	var maxBottom = 0;
+	$("#contenedor").find("div").each(function(i){
+		var idActual = $(this).attr("id");
+		if (idActual && idActual[0] === "N") {
+			var left = parseFloat($(this).css("left")) || 0;
+			var top = parseFloat($(this).css("top")) || 0;
+			var width = $(this).outerWidth() || 0;
+			var height = $(this).outerHeight() || 0;
+			if (left + width > maxRight) {
+				maxRight = left + width;
+			}
+			if (top + height > maxBottom) {
+				maxBottom = top + height;
+			}
+		}
+	});
+	var containerWidth = $("#wrapperContenedor").width() || 1000;
+	var containerHeight = $("#wrapperContenedor").height() || 500;
+	canvas.width = Math.max(containerWidth, maxRight + 100);
+	canvas.height = Math.max(containerHeight, maxBottom + 100);
+}
+
+function borrarEnlacesConAjuste(canvas) {
+	var containerWidth = $("#wrapperContenedor").width() || 1000;
+	var containerHeight = $("#wrapperContenedor").height() || 500;
+	canvas.width = containerWidth;
+	canvas.height = containerHeight;
+}
+
 function soloNumeros(e)
 {
 	

@@ -116,7 +116,7 @@ function dibujarEnlaceEntreNodos(divPadre,posicionContenedor)
 /*FUNCION QUE DIBUJA LAS LINEAS ENTRE LOS NODOS UTILIZANDO CANVAS HTML5*/
 function dibujarEnlaces()
 {
-	divCanvas.width =divCanvas.width;
+	ajustarTamanioCanvas(divCanvas);
 	var container=document.getElementById("contenedor");
 	var posicionContenedor=position(container);
 	contexto.beginPath();
@@ -143,7 +143,7 @@ function dibujarEnlaces()
 /*FUNCION QUE BORRA LAS LINEAS DEL ARBOL REINICIANDO EL CANVAS - MODIFICANDO EL WIDTH SE REINICIA EL CANVAS*/
 function borrarEnlaces()
 {
-	divCanvas.width=divCanvas.width;
+	borrarEnlacesConAjuste(divCanvas);
 }
 
 
@@ -163,6 +163,7 @@ function mostrarMensajeOperacion(mensaje)
 		parrafoNuevo.appendChild(document.createTextNode(mensaje));
 		divExplicacion.appendChild(parrafoNuevo);
 	}
+	ejecutarProximaAnimacion();
 }
 
 
@@ -1641,6 +1642,7 @@ function redistribuirAIzq(altura,nodo,posicionElemento,elementoIntermedioPadre,p
 	}
 	mostrarMensajeOperacion(mensaje);
 	habilitarBotones();
+	ejecutarProximaAnimacion();
 }
 
 /*FUNCION QUE REDISTRIBUYE PORQUE UN NODO HA QUEDADO EN UNDERFLOW Y EL HERMANO IZQUIERDO PUEDE CEDER ELEMENTOS*/
@@ -1693,6 +1695,7 @@ function redistribuirADer(altura,nodo,posicionElemento,elementoIntermedioPadre,p
 	}
 	mostrarMensajeOperacion(mensaje);
 	habilitarBotones();
+	ejecutarProximaAnimacion();
 }
 
 

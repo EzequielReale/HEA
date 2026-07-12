@@ -120,7 +120,7 @@ function dibujarEnlaceEntreNodosEstrella(divPadre,posicionContenedor)
 /*FUNCION QUE DIBUJA LAS LINEAS ENTRE LOS NODOS UTILIZANDO CANVAS HTML5*/
 function dibujarEnlacesEstrella()
 {
-	divCanvas.width =divCanvas.width;
+	ajustarTamanioCanvas(divCanvas);
 	var container=document.getElementById("contenedor");
 	var posicionContenedor=positionEstrella(container);
 	contexto.beginPath();
@@ -146,7 +146,7 @@ function dibujarEnlacesEstrella()
 /*FUNCION QUE BORRA LAS LINEAS DEL ARBOL REINICIANDO EL CANVAS - MODIFICANDO EL WIDTH SE REINICIA EL CANVAS*/
 function borrarEnlacesEstrella()
 {
-	divCanvas.width=divCanvas.width;
+	borrarEnlacesConAjuste(divCanvas);
 }
 
 
@@ -166,6 +166,7 @@ function mostrarMensajeOperacionEstrella(mensaje)
 		parrafoNuevo.appendChild(document.createTextNode(mensaje));
 		divExplicacion.appendChild(parrafoNuevo);
 	}
+	ejecutarProximaAnimacionEstrella();
 }
 
 
@@ -1659,6 +1660,7 @@ function redistribuirAIzqEstrella(altura,nodo,posicionElemento,elementoIntermedi
 	}
 	mostrarMensajeOperacionEstrella(mensaje);
 	habilitarBotonesEstrella();
+	ejecutarProximaAnimacionEstrella();
 }
 
 /*FUNCION QUE REDISTRIBUYE PORQUE UN NODO HA QUEDADO EN UNDERFLOW Y EL HERMANO IZQUIERDO PUEDE CEDER ELEMENTOS*/
@@ -1711,6 +1713,7 @@ function redistribuirADerEstrella(altura,nodo,posicionElemento,elementoIntermedi
 	}
 	mostrarMensajeOperacionEstrella(mensaje);
 	habilitarBotonesEstrella();
+	ejecutarProximaAnimacionEstrella();
 }
 
 

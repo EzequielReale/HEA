@@ -680,47 +680,63 @@ function NodoB(){
 										posIntermedia=parseInt(numeroNodo);
 										//guardo el elemento del nodo padre que sera reemplazado por el elemento mas chico del nodoDer
 										elementoAuxiliar=eval(padre+".elementos["+posIntermedia+"]");
-										//me quedo con el elemento mas chico del hermano derecho
-										posicionMinima=0;
-										elementoMinimo=eval(nodoDerecho+".elementos["+posicionMinima+"]");
-										/*si el elemento que rota tiene hijos deben pasar a ser los hijos mas grande del nodo donde
-										se esta borrando*/
-										posicionHijoRota=0;
-										if(eval(nodoDerecho+".hijos").length !=0)
+
+										// First copy the parent divisor into the slot of the deleted element
+										eval(expresionCompleta+"="+elementoAuxiliar);
+										
+										var keysLeft = eval(nodo+".elementos");
+										var keysRight = eval(nodoDerecho+".elementos");
+										var allKeys = keysLeft.concat(keysRight);
+										allKeys.sort(function(a,b){return a-b;});
+										
+										var N = allKeys.length;
+										var leftCount = Math.ceil((N - 1) / 2);
+										var rightCount = N - 1 - leftCount;
+										
+										var parentKey = allKeys[leftCount];
+										var newKeysLeft = allKeys.slice(0, leftCount);
+										var newKeysRight = allKeys.slice(leftCount + 1);
+										
+										// Queue the animations!
+										var keysToMove = keysRight.length - rightCount;
+										if (eval(nodoDerecho+".hijos").length != 0)
 										{
-											hijosRotacion=nodoDerecho+".hijos["+posicionHijoRota+"]";
-											eval(nodo+".hijos").push(eval(hijosRotacion));
-											//elimino los hijos que pasaron 
-											me.borrarElementoDeVector(nodoDerecho+".hijos",posicionHijoRota);
 											deshabilitarBotones();
 											encolarOperacion("borrarElementoDeNodoIntermedioConUnderAIzq("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoAuxiliar+")");
-											encolarOperacion("redistribuirAIzqConHijos("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoAuxiliar+",'extremo'"+")");
-										}else
-										{
-											//tengo que encolar la operacion de la vista de redistribucion a izquierda				
-											
-												if(cambio=="sinIntercambio")
-												{
-													deshabilitarBotones();
-													encolarOperacion("borrarElementoDeNodoHojaConUnderAIzq("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoAuxiliar+")");
-													ejecutarAnimacion();
-													encolarOperacion("redistribuirAIzq("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoAuxiliar+",'extremo'"+")");
-												}else
-												{
-													deshabilitarBotones();
-													encolarOperacion("borrarElementoDeNodoHojaConUnderAIzq("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoAuxiliar+")");
-													encolarOperacion("redistribuirAIzq("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoAuxiliar+",'extremo'"+")");
-												}
-											
+											for (var i = 0; i < keysToMove; i++) {
+												var divKey = allKeys[keysLeft.length - 1 + i];
+												encolarOperacion("redistribuirAIzqConHijos("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+divKey+",'extremo')");
+											}
 										}
-										//reemplazo el elemento del nodo padre que es divisor por el elemento mas chico del her.der
-										eval(padre+".elementos["+posIntermedia+"]="+elementoMinimo);
-										//disminuyo la cantidad de elementos del nodo que me cedio
-										me.borrarElementoDeVector(nodoDerecho+".elementos",posicionMinima);
-										//reemplazo el elemento a borrar por el que estaba como intermedio en el padre
-										eval(expresionCompleta+"="+elementoAuxiliar);
-										/*ordeno el nodo*/
-										eval(nodo+".elementos").sort(function(a,b){return a-b;});
+										else
+										{
+											deshabilitarBotones();
+											encolarOperacion("borrarElementoDeNodoHojaConUnderAIzq("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoAuxiliar+")");
+											if (cambio == "sinIntercambio")
+											{
+												ejecutarAnimacion();
+											}
+											for (var i = 0; i < keysToMove; i++) {
+												var divKey = allKeys[keysLeft.length - 1 + i];
+												encolarOperacion("redistribuirAIzq("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+divKey+",'extremo')");
+											}
+										}
+										
+										// Update in-memory models
+										eval(nodo+".elementos = newKeysLeft");
+										eval(nodoDerecho+".elementos = newKeysRight");
+										eval(padre+".elementos["+posIntermedia+"] = parentKey");
+										
+										// Move children if any
+										var childrenLeft = eval(nodo+".hijos") || [];
+										var childrenRight = eval(nodoDerecho+".hijos") || [];
+										if (childrenLeft.length > 0 || childrenRight.length > 0) {
+											var allChildren = childrenLeft.concat(childrenRight);
+											var newChildrenLeft = allChildren.slice(0, leftCount + 1);
+											var newChildrenRight = allChildren.slice(leftCount + 1);
+											eval(nodo+".hijos = newChildrenLeft");
+											eval(nodoDerecho+".hijos = newChildrenRight");
+										}
 										
 								}else//no puede cederme
 									{
@@ -805,44 +821,63 @@ function NodoB(){
 										posIntermedia=parseInt(numeroNodo)-1;
 										//guardo el elemento del nodo padre que sera reemplazado por el elemento mas grande del nodoIzq
 										elementoAuxiliar=eval(padre+".elementos["+posIntermedia+"]");
-										//me quedo con el elemento mas grande del hermano izquierdo
-										posicionMaxima=eval(nodoIzquierdo+".elementos.length-1");
-										elementoMaximo=eval(nodoIzquierdo+".elementos["+posicionMaxima+"]");
-										/*si el elemento que rota tiene hijos deben pasar a ser los hijos mas chicos del nodo donde
-										se esta borrando*/
-										posicionHijoRota=parseInt(posicionMaxima)+1;
-										if(eval(nodoIzquierdo+".hijos").length !=0)
+
+										// First copy the parent divisor into the slot of the deleted element
+										eval(expresionCompleta+"="+elementoAuxiliar);
+										
+										var keysLeft = eval(nodoIzquierdo+".elementos");
+										var keysRight = eval(nodo+".elementos");
+										var allKeys = keysLeft.concat(keysRight);
+										allKeys.sort(function(a,b){return a-b;});
+										
+										var N = allKeys.length;
+										var leftCount = Math.ceil((N - 1) / 2);
+										var rightCount = N - 1 - leftCount;
+										
+										var parentKey = allKeys[leftCount];
+										var newKeysLeft = allKeys.slice(0, leftCount);
+										var newKeysRight = allKeys.slice(leftCount + 1);
+										
+										// Queue the animations!
+										var keysToMove = keysLeft.length - leftCount;
+										if (eval(nodoIzquierdo+".hijos").length != 0)
 										{
-											hijosRotacion=nodoIzquierdo+".hijos["+posicionHijoRota+"]";
-											eval(nodo+".hijos").unshift(eval(hijosRotacion));
-											//elimino los hijos que pasaron 
-											me.borrarElementoDeVector(nodoIzquierdo+".hijos",posicionHijoRota);
 											deshabilitarBotones();
 											encolarOperacion("borrarElementoDeNodoIntermedioConUnderADer("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoAuxiliar+")");
-											encolarOperacion("redistribuirADerConHijos("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoAuxiliar+",'extremo'"+")");
-										}else
-										{
-											if(cambio=="sinIntercambio")
-											{ 
-												deshabilitarBotones();
-												encolarOperacion("borrarElementoDeNodoHojaConUnderADer("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoAuxiliar+")");
-												ejecutarAnimacion();
-												encolarOperacion("redistribuirADer("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoAuxiliar+",'extremo'"+")");
-											}else
-											{
-												deshabilitarBotones();
-												encolarOperacion("borrarElementoDeNodoHojaConUnderADer("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoAuxiliar+")");
-												encolarOperacion("redistribuirADer("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoAuxiliar+",'extremo'"+")");
+											for (var i = 0; i < keysToMove; i++) {
+												var divKey = allKeys[allKeys.length - keysRight.length - i];
+												encolarOperacion("redistribuirADerConHijos("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+divKey+",'extremo')");
 											}
 										}
-										//reemplazo el elemento del nodo padre que es divisor por el elemento mas grande del her.izq
-										eval(padre+".elementos["+posIntermedia+"]="+elementoMaximo);
-										//disminuyo la cantidad de elementos del nodo que me cedio
-										me.borrarElementoDeVector(nodoIzquierdo+".elementos",posicionMaxima);
-										//reemplazo el elemento a borrar por el que estaba como intermedio en el padre
-										eval(expresionCompleta+"="+elementoAuxiliar);
-										/*ordeno el nodo*/
-										eval(nodo+".elementos").sort(function(a,b){return a-b;});
+										else
+										{
+											deshabilitarBotones();
+											encolarOperacion("borrarElementoDeNodoHojaConUnderADer("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoAuxiliar+")");
+											if (cambio == "sinIntercambio")
+											{
+												ejecutarAnimacion();
+											}
+											for (var i = 0; i < keysToMove; i++) {
+												var divKey = allKeys[allKeys.length - keysRight.length - i];
+												encolarOperacion("redistribuirADer("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+divKey+",'extremo')");
+											}
+										}
+										
+										// Update in-memory models
+										eval(nodoIzquierdo+".elementos = newKeysLeft");
+										eval(nodo+".elementos = newKeysRight");
+										eval(padre+".elementos["+posIntermedia+"] = parentKey");
+										
+										// Move children if any
+										var childrenLeft = eval(nodoIzquierdo+".hijos") || [];
+										var childrenRight = eval(nodo+".hijos") || [];
+										if (childrenLeft.length > 0 || childrenRight.length > 0) {
+											var allChildren = childrenLeft.concat(childrenRight);
+											var newChildrenLeft = allChildren.slice(0, leftCount + 1);
+											var newChildrenRight = allChildren.slice(leftCount + 1);
+											eval(nodoIzquierdo+".hijos = newChildrenLeft");
+											eval(nodo+".hijos = newChildrenRight");
+										}
 									}else//no puede cederme
 									{
 										//me quedo con la posicion del hermano adyacente izquierdo
@@ -928,45 +963,63 @@ function NodoB(){
 										posIntermedia=parseInt(numeroNodo)-1;
 										//guardo el elemento del nodo padre que sera reemplazado por el elemento mas grande del nodoIzq
 										elementoAuxiliar=eval(padre+".elementos["+posIntermedia+"]");
-										//me quedo con el elemento mas grande del hermano izquierdo
-										posicionMaxima=eval(nodoIzquierdo+".elementos.length-1");
-										elementoMaximo=eval(nodoIzquierdo+".elementos["+posicionMaxima+"]");
-										/*si el elemento que rota tiene hijos deben pasar a ser los hijos mas 
-										chicos del nodo donde se esta borrando*/
-										posicionHijoRota=parseInt(posicionMaxima)+1;
-										if(eval(nodoIzquierdo+".hijos").length !=0)
+
+										// First copy the parent divisor into the slot of the deleted element
+										eval(expresionCompleta+"="+elementoAuxiliar);
+										
+										var keysLeft = eval(nodoIzquierdo+".elementos");
+										var keysRight = eval(nodo+".elementos");
+										var allKeys = keysLeft.concat(keysRight);
+										allKeys.sort(function(a,b){return a-b;});
+										
+										var N = allKeys.length;
+										var leftCount = Math.ceil((N - 1) / 2);
+										var rightCount = N - 1 - leftCount;
+										
+										var parentKey = allKeys[leftCount];
+										var newKeysLeft = allKeys.slice(0, leftCount);
+										var newKeysRight = allKeys.slice(leftCount + 1);
+										
+										// Queue the animations!
+										var keysToMove = keysLeft.length - leftCount;
+										if (eval(nodoIzquierdo+".hijos").length != 0)
 										{
-											hijosRotacion=nodoIzquierdo+".hijos["+posicionHijoRota+"]";
-											eval(nodo+".hijos").unshift(eval(hijosRotacion));
-											//elimino los hijos que pasaron 
-											me.borrarElementoDeVector(nodoIzquierdo+".hijos",posicionHijoRota);
 											deshabilitarBotones();
 											encolarOperacion("borrarElementoDeNodoIntermedioConUnderADer("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoAuxiliar+")");
-											encolarOperacion("redistribuirADerConHijos("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoAuxiliar+",'intermedio'"+")");
-										}else
-										{
-											
-											if(cambio=="sinIntercambio")
-											{
-												deshabilitarBotones();
-												encolarOperacion("borrarElementoDeNodoHojaConUnderADer("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoAuxiliar+")");
-												ejecutarAnimacion();
-												encolarOperacion("redistribuirADer("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoAuxiliar+",'intermedio'"+")");
-											}else
-											{
-												deshabilitarBotones();
-												encolarOperacion("borrarElementoDeNodoHojaConUnderADer("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoAuxiliar+")");
-												encolarOperacion("redistribuirADer("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoAuxiliar+",'intermedio'"+")");
+											for (var i = 0; i < keysToMove; i++) {
+												var divKey = allKeys[allKeys.length - keysRight.length - i];
+												encolarOperacion("redistribuirADerConHijos("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+divKey+",'intermedio')");
 											}
 										}
-										//reemplazo el elemento del nodo padre que es divisor por el elemento mas grande del her.izq
-										eval(padre+".elementos["+posIntermedia+"]="+elementoMaximo);
-										//disminuyo la cantidad de elementos del nodo que me cedio
-										me.borrarElementoDeVector(nodoIzquierdo+".elementos",posicionMaxima);
-										//reemplazo el elemento a borrar por el que estaba como inetrmedio en el padre
-										eval(expresionCompleta+"="+elementoAuxiliar);
-										/*ordeno el nodo*/
-										eval(nodo+".elementos").sort(function(a,b){return a-b;});
+										else
+										{
+											deshabilitarBotones();
+											encolarOperacion("borrarElementoDeNodoHojaConUnderADer("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoAuxiliar+")");
+											if (cambio == "sinIntercambio")
+											{
+												ejecutarAnimacion();
+											}
+											for (var i = 0; i < keysToMove; i++) {
+												var divKey = allKeys[allKeys.length - keysRight.length - i];
+												encolarOperacion("redistribuirADer("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+divKey+",'intermedio')");
+											}
+										}
+										
+										// Update in-memory models
+										eval(nodoIzquierdo+".elementos = newKeysLeft");
+										eval(nodo+".elementos = newKeysRight");
+										eval(padre+".elementos["+posIntermedia+"] = parentKey");
+										
+										// Move children if any
+										var childrenLeft = eval(nodoIzquierdo+".hijos") || [];
+										var childrenRight = eval(nodo+".hijos") || [];
+										if (childrenLeft.length > 0 || childrenRight.length > 0) {
+											var allChildren = childrenLeft.concat(childrenRight);
+											var newChildrenLeft = allChildren.slice(0, leftCount + 1);
+											var newChildrenRight = allChildren.slice(leftCount + 1);
+											eval(nodoIzquierdo+".hijos = newChildrenLeft");
+											eval(nodo+".hijos = newChildrenRight");
+										}
 									}else
 									{
 										/*no puede cederme un elemento el hermano izquierdo por lo tanto le pregunto al hermano
@@ -984,45 +1037,63 @@ function NodoB(){
 											/*guardo el elemento del nodo padre que sera reemplazado por el elemento mas chico del
 											nodoDerecho*/
 											elementoAuxiliar=eval(padre+".elementos["+posIntermedia+"]");
-											/*si el elemento que rota tiene hijos deben pasar a ser los hijos mas grande del nodo donde
-											se esta borrando*/
-											posicionHijoRota=0;
-											if(eval(nodoDerecho+".hijos").length !=0)
+
+											// First copy the parent divisor into the slot of the deleted element
+											eval(expresionCompleta+"="+elementoAuxiliar);
+											
+											var keysLeft = eval(nodo+".elementos");
+											var keysRight = eval(nodoDerecho+".elementos");
+											var allKeys = keysLeft.concat(keysRight);
+											allKeys.sort(function(a,b){return a-b;});
+											
+											var N = allKeys.length;
+											var leftCount = Math.ceil((N - 1) / 2);
+											var rightCount = N - 1 - leftCount;
+											
+											var parentKey = allKeys[leftCount];
+											var newKeysLeft = allKeys.slice(0, leftCount);
+											var newKeysRight = allKeys.slice(leftCount + 1);
+											
+											// Queue the animations!
+											var keysToMove = keysRight.length - rightCount;
+											if (eval(nodoDerecho+".hijos").length != 0)
 											{
-												hijosRotacion=nodoDerecho+".hijos["+posicionHijoRota+"]";
-												eval(nodo+".hijos").push(eval(hijosRotacion));
-												//elimino los hijos que pasaron 
-												me.borrarElementoDeVector(nodoDerecho+".hijos",posicionHijoRota);
 												deshabilitarBotones();
 												encolarOperacion("borrarElementoDeNodoIntermedioConUnderAIzq("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoAuxiliar+")");
-												encolarOperacion("redistribuirAIzqConHijos("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoAuxiliar+",'intermedio'"+")");
-											}else
-											{
-											//tengo que encolar la operacion de la vista de redistribucion a izquierda
-												if(cambio=="sinIntercambio")
-												{
-													deshabilitarBotones();
-													encolarOperacion("borrarElementoDeNodoHojaConUnderAIzq("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoAuxiliar+")");
-													ejecutarAnimacion();
-													encolarOperacion("redistribuirAIzq("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoAuxiliar+",'intermedio'"+")");
-												}else
-												{
-													deshabilitarBotones();
-													encolarOperacion("borrarElementoDeNodoHojaConUnderAIzq("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoAuxiliar+")");
-													encolarOperacion("redistribuirAIzq("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoAuxiliar+",'intermedio'"+")");
+												for (var i = 0; i < keysToMove; i++) {
+													var divKey = allKeys[keysLeft.length - 1 + i];
+													encolarOperacion("redistribuirAIzqConHijos("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+divKey+",'intermedio')");
 												}
 											}
-											//me quedo con el elemento mas chico del hermano derecho
-											posicionMinima=0;
-											elementoMinimo=eval(nodoDerecho+".elementos["+posicionMinima+"]");
-											//reemplazo el elemento del nodo padre que es divisor por el elemento mas chivo del her.der
-											eval(padre+".elementos["+posIntermedia+"]="+elementoMinimo);
-											//disminuyo la cantidad de elementos del nodo que me cedio
-											me.borrarElementoDeVector(nodoDerecho+".elementos",posicionMinima);
-											//reemplazo el elemento a borrar por el que estaba como intermedio en el padre
-											eval(expresionCompleta+"="+elementoAuxiliar);
-											/*ordeno el nodo*/
-											eval(nodo+".elementos").sort(function(a,b){return a-b;});
+											else
+											{
+												deshabilitarBotones();
+												encolarOperacion("borrarElementoDeNodoHojaConUnderAIzq("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoAuxiliar+")");
+												if (cambio == "sinIntercambio")
+												{
+													ejecutarAnimacion();
+												}
+												for (var i = 0; i < keysToMove; i++) {
+													var divKey = allKeys[keysLeft.length - 1 + i];
+													encolarOperacion("redistribuirAIzq("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+divKey+",'intermedio')");
+												}
+											}
+											
+											// Update in-memory models
+											eval(nodo+".elementos = newKeysLeft");
+											eval(nodoDerecho+".elementos = newKeysRight");
+											eval(padre+".elementos["+posIntermedia+"] = parentKey");
+											
+											// Move children if any
+											var childrenLeft = eval(nodo+".hijos") || [];
+											var childrenRight = eval(nodoDerecho+".hijos") || [];
+											if (childrenLeft.length > 0 || childrenRight.length > 0) {
+												var allChildren = childrenLeft.concat(childrenRight);
+												var newChildrenLeft = allChildren.slice(0, leftCount + 1);
+												var newChildrenRight = allChildren.slice(leftCount + 1);
+												eval(nodo+".hijos = newChildrenLeft");
+												eval(nodoDerecho+".hijos = newChildrenRight");
+											}
 										}else
 										{
 											/*El hermano derecho tampoco puede cederme por lo tanto hago una fusion con el hermano

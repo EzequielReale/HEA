@@ -13,7 +13,7 @@ function ejecutarRollBack()
 {
 	if(rollBackActivo==false)
 	{
-		rollBackActivo==true;
+		rollBackActivo=true;
 		roll=vectorRollBack.shift();
 		eval(roll);
 	}
@@ -23,7 +23,7 @@ function ejecutarProximoRollBack()
 {
 	if(vectorRollBack.length !=0)
 	{
-		rollBackActivo==true;
+		rollBackActivo=true;
 		roll=vectorRollBack.shift()
 		eval(roll);
 	}else
@@ -41,7 +41,7 @@ function ejecutarAnimacionEstrella()
 {
 	if(operacionEnCurso==false)
 	{
-		operacionEnCurso==true;
+		operacionEnCurso=true;
 		var operacion=vectorDeOperaciones.shift();
 		eval(operacion);
 	}
@@ -51,11 +51,12 @@ function ejecutarProximaAnimacionEstrella()
 {
 	if(vectorDeOperaciones.length !=0)
 	{
-		operacionEnCurso==true;
+		operacionEnCurso=true;
 		operacion=vectorDeOperaciones.shift();
 		eval(operacion);
 	}else
 	{
 		operacionEnCurso=false;
+		habilitarBotonesEstrella();
 		}
 }

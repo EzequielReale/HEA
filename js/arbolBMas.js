@@ -147,7 +147,8 @@ function NodoBMas(){
 				eval(expresion).push(elemento);
 				eval(expresion).sort(function(a,b){return a-b;});
 				//me quedo con la posicion del elemento a promocionar
-				posicionAPromocionar=parseInt(eval(expresion).length/2);
+				var tieneHijos = (eval(expresion.substring(0, expresion.length - 9) + "hijos").length != 0);
+				posicionAPromocionar = tieneHijos ? Math.floor((eval(expresion).length - 1) / 2) : Math.floor(eval(expresion).length / 2);
 				//me quedo con el elemento que se promociona
 				elementoAPromocionar=eval(expresion+"[posicionAPromocionar]");
 				hijosNodoActual=expresion.substr(0,expresion.length-10);	
@@ -686,52 +687,86 @@ function NodoBMas(){
 										posIntermedia=parseInt(numeroNodo);
 										//guardo el elemento del nodo padre 
 										elementoPadre=eval(padre+".elementos["+posIntermedia+"]");
-										//me quedo con el elemento mas chico del hermano derecho
-										posicionMinima=0;
-										elementoMinimo=eval(nodoDerecho+".elementos["+posicionMinima+"]");
-										//me quedo con el elemento que le sigue al elemento mas chico del hermano derecho
-										elementoMinimoSiguiente=eval(nodoDerecho+".elementos["+posicionMinima+1+"]");
-										/*si el elemento que rota tiene hijos deben pasar a ser los hijos mas grande del nodo donde
-										se esta borrando*/
-										posicionHijoRota=0;
-										if(eval(nodoDerecho+".hijos").length !=0)
+
+										if(eval(nodoDerecho+".hijos").length != 0)
 										{
-											
-											hijosRotacion=nodoDerecho+".hijos["+posicionHijoRota+"]";
-											eval(nodo+".hijos").push(eval(hijosRotacion));
-											//elimino los hijos que pasaron 
-											me.borrarElementoDeVector(nodoDerecho+".hijos",posicionHijoRota);
-											//reemplazo el elemento del nodo padre que es divisor por el elemento  mas chico 		                                            del her.der
-											eval(padre+".elementos["+posIntermedia+"]="+elementoMinimo);
-											//reemplazo el elemento a borrar por el elemento que estaba en el padre
+											// Internal node! (Behaves like B-Tree but Right-heavy)
+											// First copy parent divisor into the slot of the deleted element
 											eval(expresionCompleta+"="+elementoPadre);
-											//disminuyo la cantidad de elementos del nodo que me cedio
-											me.borrarElementoDeVector(nodoDerecho+".elementos",posicionMinima);
+											
+											var keysLeft = eval(nodo+".elementos");
+											var keysRight = eval(nodoDerecho+".elementos");
+											var allKeys = keysLeft.concat(keysRight);
+											allKeys.sort(function(a,b){return a-b;});
+											
+											var N = allKeys.length;
+											var leftCount = Math.floor((N - 1) / 2);
+											var rightCount = N - 1 - leftCount;
+											
+											var parentKey = allKeys[leftCount];
+											var newKeysLeft = allKeys.slice(0, leftCount);
+											var newKeysRight = allKeys.slice(leftCount + 1);
+											
+											// Queue the animations!
+											var keysToMove = keysRight.length - rightCount;
 											deshabilitarBotonesBMas();
 											encolarOperacionBMas("borrarElementoDeNodoIntermedioConUnderAIzqBMas("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoPadre+")");
-											encolarOperacionBMas("redistribuirAIzqConHijosBMas("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoPadre+",'extremo'"+")");
-										}else
-										{
-											//reemplazo el elemento del nodo padre que es divisor por el elemento siguiente mas chico                                             del  her.der
-											eval(padre+".elementos["+posIntermedia+"]="+elementoMinimoSiguiente);
-											//reemplazo el elemento a borrar el elemento que roto
-											eval(expresionCompleta+"="+elementoMinimo);
-											//disminuyo la cantidad de elementos del nodo que me cedio
-											me.borrarElementoDeVector(nodoDerecho+".elementos",posicionMinima);
-											if(vuelta=="normal")
-											{
-													deshabilitarBotonesBMas();
-													encolarOperacionBMas("borrarElementoDeNodoHojaConUnderAIzqBMas("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoPadre+")");
-													ejecutarAnimacionBMas();
-													encolarOperacionBMas("redistribuirAIzqBMas("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoPadre+",'extremo'"+")");
-
-											}else
-											{
-													deshabilitarBotonesBMas();
-													encolarOperacionBMas("borrarElementoDeNodoHojaConUnderAIzqBMas("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoPadre+")");
-													encolarOperacionBMas("redistribuirAIzqBMas("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoPadre+",'extremo'"+")");
-
+											for (var i = 0; i < keysToMove; i++) {
+												var divKey = allKeys[keysLeft.length - 1 + i];
+												encolarOperacionBMas("redistribuirAIzqConHijosBMas("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+divKey+",'extremo')");
 											}
+											
+											// Update in-memory models
+											eval(nodo+".elementos = newKeysLeft");
+											eval(nodoDerecho+".elementos = newKeysRight");
+											eval(padre+".elementos["+posIntermedia+"] = parentKey");
+											
+											// Move children if any
+											var childrenLeft = eval(nodo+".hijos") || [];
+											var childrenRight = eval(nodoDerecho+".hijos") || [];
+											if (childrenLeft.length > 0 || childrenRight.length > 0) {
+												var allChildren = childrenLeft.concat(childrenRight);
+												var newChildrenLeft = allChildren.slice(0, leftCount + 1);
+												var newChildrenRight = allChildren.slice(leftCount + 1);
+												eval(nodo+".hijos = newChildrenLeft");
+												eval(nodoDerecho+".hijos = newChildrenRight");
+											}
+										}
+										else
+										{
+											// Leaf node! (Cede directly without pulling down)
+											var posABorrarEnNodo = me.calcularPosicionElementoGrafico(expresionCompleta);
+											me.borrarElementoDeVector(nodo + ".elementos", posABorrarEnNodo);
+											
+											var keysLeft = eval(nodo+".elementos");
+											var keysRight = eval(nodoDerecho+".elementos");
+											var allKeys = keysLeft.concat(keysRight);
+											allKeys.sort(function(a,b){return a-b;});
+											
+											var N = allKeys.length;
+											var leftCount = Math.floor(N / 2);
+											
+											var newKeysLeft = allKeys.slice(0, leftCount);
+											var newKeysRight = allKeys.slice(leftCount);
+											var parentKey = newKeysRight[0];
+											
+											// Queue the animations!
+											var keysToMove = leftCount - keysLeft.length;
+											deshabilitarBotonesBMas();
+											encolarOperacionBMas("borrarElementoDeNodoHojaConUnderAIzqBMas("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoPadre+")");
+											if (vuelta == "normal")
+											{
+												ejecutarAnimacionBMas();
+											}
+											for (var i = 0; i < keysToMove; i++) {
+												var divKey = allKeys[leftCount - keysToMove + i];
+												encolarOperacionBMas("redistribuirAIzqBMas("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+divKey+",'extremo')");
+											}
+											
+											// Update in-memory models
+											eval(nodo+".elementos = newKeysLeft");
+											eval(nodoDerecho+".elementos = newKeysRight");
+											eval(padre+".elementos["+posIntermedia+"] = parentKey");
 										}
 								}else
 									{
@@ -801,55 +836,87 @@ function NodoBMas(){
 										posIntermedia=parseInt(numeroNodo)-1;
 										//guardo el elemento del nodo padre 
 										elementoPadre=eval(padre+".elementos["+posIntermedia+"]");
-										//me quedo con el elemento mas grande del hermano izquierdo
-										posicionMaxima=eval(nodoIzquierdo+".elementos.length-1");
-										elementoMaximo=eval(nodoIzquierdo+".elementos["+posicionMaxima+"]");
-										/*si el elemento que rota tiene hijos deben pasar a ser los hijos mas chicos del nodo donde
-										se esta borrando*/
-										posicionHijoRota=parseInt(posicionMaxima)+1;
-										if(eval(nodoIzquierdo+".hijos").length !=0)
+
+										if(eval(nodoIzquierdo+".hijos").length != 0)
 										{
-											hijosRotacion=nodoIzquierdo+".hijos["+posicionHijoRota+"]";
-											eval(nodo+".hijos").unshift(eval(hijosRotacion));
-											//elimino los hijos que pasaron 
-											me.borrarElementoDeVector(nodoIzquierdo+".hijos",posicionHijoRota);
-										}
-										//reemplazo el elemento del nodo padre que es divisor por el elemento mas grande del her.izq
-										eval(padre+".elementos["+posIntermedia+"]="+elementoMaximo);
-										//disminuyo la cantidad de elementos del nodo que me cedio
-										me.borrarElementoDeVector(nodoIzquierdo+".elementos",posicionMaxima);
-										/*esto lo pregunto por si viene de una fusion donde el elemento minimo de la fusion debe
-										pasar a ser el elemento divisor en esta instancia para mantener las propiedades del arbol*/
-										if(eval(nodo+".hijos").length==0)
-										{
-											//reemplazo el elemento a borrar por la el mismo elemento que se copio en el padre
-											eval(expresionCompleta+"="+elementoMaximo);
-											if(vuelta=="normal")
-											{ 
-												deshabilitarBotonesBMas();
-												encolarOperacionBMas("borrarElementoDeNodoHojaConUnderADerBMas("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoPadre+")");
-												ejecutarAnimacionBMas();
-												encolarOperacionBMas("redistribuirADerBMas("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoPadre+",'extremo'"+")");
-											}else
-											{
-												deshabilitarBotones();
-												encolarOperacionBMas("borrarElementoDeNodoHojaConUnderADerBMas("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoPadre+")");
-												encolarOperacionBMas("redistribuirADerBMas("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoPadre+",'extremo'"+")");
-											}
-										}else
-										{
-											//me quedo con el elemento mas chico del nodo hijo original
-											if(eval(nodo+".hijos[1].hijos").length==0)
-											{
-												elementoHijo=eval(nodo+".hijos[1].elementos[0]");
-											}else
-											{
-												elementoHijo=eval(nodo+".hijos[1].hijos[0].elementos[0]");
-											}
-											eval(expresionCompleta+"="+elementoHijo);
+											// Internal node!
+											// First copy parent divisor into the slot of the deleted element
+											eval(expresionCompleta+"="+elementoPadre);
+											
+											var keysLeft = eval(nodoIzquierdo+".elementos");
+											var keysRight = eval(nodo+".elementos");
+											var allKeys = keysLeft.concat(keysRight);
+											allKeys.sort(function(a,b){return a-b;});
+											
+											var N = allKeys.length;
+											var leftCount = Math.floor((N - 1) / 2);
+											var rightCount = N - 1 - leftCount;
+											
+											var parentKey = allKeys[leftCount];
+											var newKeysLeft = allKeys.slice(0, leftCount);
+											var newKeysRight = allKeys.slice(leftCount + 1);
+											
+											// Queue the animations!
+											var keysToMove = keysLeft.length - leftCount;
 											deshabilitarBotonesBMas();
 											encolarOperacionBMas("borrarElementoDeNodoIntermedioConUnderADerBMas("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoPadre+")");
-											encolarOperacionBMas("redistribuirADerConHijosBMas("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoPadre+",'extremo'"+")");
+											for (var i = 0; i < keysToMove; i++) {
+												var divKey = allKeys[allKeys.length - keysRight.length - i];
+												encolarOperacionBMas("redistribuirADerConHijosBMas("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+divKey+",'extremo')");
+											}
+											
+											// Update in-memory models
+											eval(nodoIzquierdo+".elementos = newKeysLeft");
+											eval(nodo+".elementos = newKeysRight");
+											eval(padre+".elementos["+posIntermedia+"] = parentKey");
+											
+											// Move children if any
+											var childrenLeft = eval(nodoIzquierdo+".hijos") || [];
+											var childrenRight = eval(nodo+".hijos") || [];
+											if (childrenLeft.length > 0 || childrenRight.length > 0) {
+												var allChildren = childrenLeft.concat(childrenRight);
+												var newChildrenLeft = allChildren.slice(0, leftCount + 1);
+												var newChildrenRight = allChildren.slice(leftCount + 1);
+												eval(nodoIzquierdo+".hijos = newChildrenLeft");
+												eval(nodo+".hijos = newChildrenRight");
+											}
+										}
+										else
+										{
+											// Leaf node!
+											var posABorrarEnNodo = me.calcularPosicionElementoGrafico(expresionCompleta);
+											me.borrarElementoDeVector(nodo + ".elementos", posABorrarEnNodo);
+											
+											var keysLeft = eval(nodoIzquierdo+".elementos");
+											var keysRight = eval(nodo+".elementos");
+											var allKeys = keysLeft.concat(keysRight);
+											allKeys.sort(function(a,b){return a-b;});
+											
+											var N = allKeys.length;
+											var leftCount = Math.floor(N / 2);
+											var rightCount = N - leftCount;
+											
+											var newKeysLeft = allKeys.slice(0, leftCount);
+											var newKeysRight = allKeys.slice(leftCount);
+											var parentKey = newKeysRight[0];
+											
+											// Queue the animations!
+											var keysToMove = rightCount - keysRight.length;
+											deshabilitarBotonesBMas();
+											encolarOperacionBMas("borrarElementoDeNodoHojaConUnderADerBMas("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoPadre+")");
+											if (vuelta == "normal")
+											{
+												ejecutarAnimacionBMas();
+											}
+											for (var i = 0; i < keysToMove; i++) {
+												var divKey = allKeys[allKeys.length - 1 - i];
+												encolarOperacionBMas("redistribuirADerBMas("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+divKey+",'extremo')");
+											}
+											
+											// Update in-memory models
+											eval(nodoIzquierdo+".elementos = newKeysLeft");
+											eval(nodo+".elementos = newKeysRight");
+											eval(padre+".elementos["+posIntermedia+"] = parentKey");
 										}
 									}else
 									{
@@ -917,58 +984,87 @@ function NodoBMas(){
 										posIntermedia=parseInt(numeroNodo)-1;
 										//guardo el elemento del nodo padre 
 										elementoPadre=eval(padre+".elementos["+posIntermedia+"]");
-										//me quedo con el elemento mas grande del hermano izquierdo
-										posicionMaxima=eval(nodoIzquierdo+".elementos.length-1");
-										/*si el elemento que rota tiene hijos deben pasar a ser los hijos mas chicos del nodo donde
-										se esta borrando*/
-										posicionHijoRota=parseInt(posicionMaxima)+1;
-										if(eval(nodoIzquierdo+".hijos").length !=0)
+
+										if(eval(nodoIzquierdo+".hijos").length != 0)
 										{
-											hijosRotacion=nodoIzquierdo+".hijos["+posicionHijoRota+"]";
-											eval(nodo+".hijos").unshift(eval(hijosRotacion));
-											//elimino los hijos que pasaron 
-											me.borrarElementoDeVector(nodoIzquierdo+".hijos",posicionHijoRota);
-										}
-										
-										elementoMaximo=eval(nodoIzquierdo+".elementos["+posicionMaxima+"]");
-										//reemplazo el elemento del nodo padre que es divisor por el elemento mas grande del her.izq
-										eval(padre+".elementos["+posIntermedia+"]="+elementoMaximo);
-										//disminuyo la cantidad de elementos del nodo que me cedio
-										me.borrarElementoDeVector(nodoIzquierdo+".elementos",posicionMaxima);
-										/*esto lo pregunto por si viene de una fusion donde el elemento minimo de la fusion debe
-										pasar a ser el elemento divisor en esta instancia para mantener las propiedades del arbol*/
-										if(eval(nodo+".hijos").length==0)
-										{
-											//reemplazo el elemento a borrar por la el mismo elemento que se copio en el padre
-											eval(expresionCompleta+"="+elementoMaximo);
-											if(vuelta=="normal")
-											{ 
-												deshabilitarBotonesBMas();
-												encolarOperacionBMas("borrarElementoDeNodoHojaConUnderADerBMas("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoPadre+")");
-												ejecutarAnimacionBMas();
-												encolarOperacionBMas("redistribuirADerBMas("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoPadre+",'extremo'"+")");
-											}else
-											{
-												deshabilitarBotones();
-												encolarOperacionBMas("borrarElementoDeNodoHojaConUnderADerBMas("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoPadre+")");
-												encolarOperacionBMas("redistribuirADerBMas("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoPadre+",'extremo'"+")");
-											}
-										}else
-										{
-											//me quedo con el elemento mas chico del nodo hijo original
-											if(eval(nodo+".hijos[1].hijos").length==0)
-											{
-												elementoHijo=eval(nodo+".hijos[1].elementos[0]");
-											}else
-											{
-												elementoHijo=eval(nodo+".hijos[1].hijos[0].elementos[0]");
-											}
-											eval(expresionCompleta+"="+elementoHijo);
+											// Internal node!
+											// First copy parent divisor into the slot of the deleted element
+											eval(expresionCompleta+"="+elementoPadre);
+											
+											var keysLeft = eval(nodoIzquierdo+".elementos");
+											var keysRight = eval(nodo+".elementos");
+											var allKeys = keysLeft.concat(keysRight);
+											allKeys.sort(function(a,b){return a-b;});
+											
+											var N = allKeys.length;
+											var leftCount = Math.floor((N - 1) / 2);
+											var rightCount = N - 1 - leftCount;
+											
+											var parentKey = allKeys[leftCount];
+											var newKeysLeft = allKeys.slice(0, leftCount);
+											var newKeysRight = allKeys.slice(leftCount + 1);
+											
+											// Queue the animations!
+											var keysToMove = keysLeft.length - leftCount;
 											deshabilitarBotonesBMas();
 											encolarOperacionBMas("borrarElementoDeNodoIntermedioConUnderADerBMas("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoPadre+")");
-											encolarOperacionBMas("redistribuirADerConHijosBMas("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoPadre+",'extremo'"+")");
+											for (var i = 0; i < keysToMove; i++) {
+												var divKey = allKeys[allKeys.length - keysRight.length - i];
+												encolarOperacionBMas("redistribuirADerConHijosBMas("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+divKey+",'extremo')");
+											}
+											
+											// Update in-memory models
+											eval(nodoIzquierdo+".elementos = newKeysLeft");
+											eval(nodo+".elementos = newKeysRight");
+											eval(padre+".elementos["+posIntermedia+"] = parentKey");
+											
+											// Move children if any
+											var childrenLeft = eval(nodoIzquierdo+".hijos") || [];
+											var childrenRight = eval(nodo+".hijos") || [];
+											if (childrenLeft.length > 0 || childrenRight.length > 0) {
+												var allChildren = childrenLeft.concat(childrenRight);
+												var newChildrenLeft = allChildren.slice(0, leftCount + 1);
+												var newChildrenRight = allChildren.slice(leftCount + 1);
+												eval(nodoIzquierdo+".hijos = newChildrenLeft");
+												eval(nodo+".hijos = newChildrenRight");
+											}
 										}
-										//tengo que encolar la operacion de la vista de redistribucion a derecha
+										else
+										{
+											// Leaf node!
+											var posABorrarEnNodo = me.calcularPosicionElementoGrafico(expresionCompleta);
+											me.borrarElementoDeVector(nodo + ".elementos", posABorrarEnNodo);
+											
+											var keysLeft = eval(nodoIzquierdo+".elementos");
+											var keysRight = eval(nodo+".elementos");
+											var allKeys = keysLeft.concat(keysRight);
+											allKeys.sort(function(a,b){return a-b;});
+											
+											var N = allKeys.length;
+											var leftCount = Math.floor(N / 2);
+											var rightCount = N - leftCount;
+											
+											var newKeysLeft = allKeys.slice(0, leftCount);
+											var newKeysRight = allKeys.slice(leftCount);
+											var parentKey = newKeysRight[0];
+											
+											// Queue the animations!
+											var keysToMove = rightCount - keysRight.length;
+											deshabilitarBotonesBMas();
+											encolarOperacionBMas("borrarElementoDeNodoHojaConUnderADerBMas("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoPadre+")");
+											if (vuelta == "normal")
+											{
+												ejecutarAnimacionBMas();
+											}
+											for (var i = 0; i < keysToMove; i++) {
+												var divKey = allKeys[allKeys.length - 1 - i];
+												encolarOperacionBMas("redistribuirADerBMas("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+divKey+",'extremo')");
+											}
+											
+											// Update in-memory models
+											eval(nodoIzquierdo+".elementos = newKeysLeft");
+											eval(nodo+".elementos = newKeysRight");
+										}
 									}else
 									{
 										/*no puede cederme un elemento el hermano izquierdo por lo tanto le pregunto al hermano
@@ -986,50 +1082,86 @@ function NodoBMas(){
 											/*guardo el elemento del nodo padre que sera reemplazado por el elemento mas chico del
 											nodoDerecho*/
 											elementoPadre=eval(padre+".elementos["+posIntermedia+"]");
-											//me quedo con el elemento mas chico del hermano derecho
-											posicionMinima=0;
-											elementoMinimo=eval(nodoDerecho+".elementos["+posicionMinima+"]");
-											//me quedo con el elemento que le sigue al elemento mas chico del hermano derecho
-											elementoMinimoSiguiente=eval(nodoDerecho+".elementos["+posicionMinima+1+"]");
-											/*si el elemento que rota tiene hijos deben pasar a ser los hijos mas grande del nodo donde
-											se esta borrando*/
-											posicionHijoRota=0;
-											if(eval(nodoDerecho+".hijos").length !=0)
+
+											if(eval(nodoDerecho+".hijos").length != 0)
 											{
-												hijosRotacion=nodoDerecho+".hijos["+posicionHijoRota+"]";
-												eval(nodo+".hijos").push(eval(hijosRotacion));
-												//elimino los hijos que pasaron 
-												me.borrarElementoDeVector(nodoDerecho+".hijos",posicionHijoRota);
-												//reemplazo el elemento del nodo padre que es divisor por el elemento  mas chico 		                                            	del her.der
-												eval(padre+".elementos["+posIntermedia+"]="+elementoMinimo);
-												//reemplazo el elemento a borrar por el elemento que estaba en el padre
+												// Internal node! (Behaves like B-Tree but Right-heavy)
+												// First copy parent divisor into the slot of the deleted element
 												eval(expresionCompleta+"="+elementoPadre);
-												//disminuyo la cantidad de elementos del nodo que me cedio
-												me.borrarElementoDeVector(nodoDerecho+".elementos",posicionMinima);
+												
+												var keysLeft = eval(nodo+".elementos");
+												var keysRight = eval(nodoDerecho+".elementos");
+												var allKeys = keysLeft.concat(keysRight);
+												allKeys.sort(function(a,b){return a-b;});
+												
+												var N = allKeys.length;
+												var leftCount = Math.floor((N - 1) / 2);
+												var rightCount = N - 1 - leftCount;
+												
+												var parentKey = allKeys[leftCount];
+												var newKeysLeft = allKeys.slice(0, leftCount);
+												var newKeysRight = allKeys.slice(leftCount + 1);
+												
+												// Queue the animations!
+												var keysToMove = keysRight.length - rightCount;
 												deshabilitarBotonesBMas();
 												encolarOperacionBMas("borrarElementoDeNodoIntermedioConUnderAIzqBMas("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoPadre+")");
-												encolarOperacionBMas("redistribuirAIzqConHijosBMas("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoPadre+",'extremo'"+")");
-											}else
-											{
-												//reemplazo el elemento del nodo padre que es divisor por el elemento siguiente mas                                                chico del  her.der
-												eval(padre+".elementos["+posIntermedia+"]="+elementoMinimoSiguiente);
-												//reemplazo el elemento a borrar el elemento que roto
-												eval(expresionCompleta+"="+elementoMinimo);
-												me.borrarElementoDeVector(nodoDerecho+".elementos",posicionMinima);
-												if(vuelta=="normal")
-												{
-													deshabilitarBotonesBMas();
-													encolarOperacionBMas("borrarElementoDeNodoHojaConUnderAIzqBMas("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoPadre+")");
-													ejecutarAnimacionBMas();
-													encolarOperacionBMas("redistribuirAIzqBMas("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoPadre+",'extremo'"+")");
-
-												}else
-												{
-													deshabilitarBotonesBMas();
-													encolarOperacionBMas("borrarElementoDeNodoHojaConUnderAIzqBMas("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoPadre+")");
-													encolarOperacionBMas("redistribuirAIzqBMas("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoPadre+",'extremo'"+")");
-
+												for (var i = 0; i < keysToMove; i++) {
+													var divKey = allKeys[keysLeft.length - 1 + i];
+													encolarOperacionBMas("redistribuirAIzqConHijosBMas("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+divKey+",'extremo')");
 												}
+												
+												// Update in-memory models
+												eval(nodo+".elementos = newKeysLeft");
+												eval(nodoDerecho+".elementos = newKeysRight");
+												eval(padre+".elementos["+posIntermedia+"] = parentKey");
+												
+												// Move children if any
+												var childrenLeft = eval(nodo+".hijos") || [];
+												var childrenRight = eval(nodoDerecho+".hijos") || [];
+												if (childrenLeft.length > 0 || childrenRight.length > 0) {
+													var allChildren = childrenLeft.concat(childrenRight);
+													var newChildrenLeft = allChildren.slice(0, leftCount + 1);
+													var newChildrenRight = allChildren.slice(leftCount + 1);
+													eval(nodo+".hijos = newChildrenLeft");
+													eval(nodoDerecho+".hijos = newChildrenRight");
+												}
+											}
+											else
+											{
+												// Leaf node! (Cede directly without pulling down)
+												var posABorrarEnNodo = me.calcularPosicionElementoGrafico(expresionCompleta);
+												me.borrarElementoDeVector(nodo + ".elementos", posABorrarEnNodo);
+												
+												var keysLeft = eval(nodo+".elementos");
+												var keysRight = eval(nodoDerecho+".elementos");
+												var allKeys = keysLeft.concat(keysRight);
+												allKeys.sort(function(a,b){return a-b;});
+												
+												var N = allKeys.length;
+												var leftCount = Math.floor(N / 2);
+												
+												var newKeysLeft = allKeys.slice(0, leftCount);
+												var newKeysRight = allKeys.slice(leftCount);
+												var parentKey = newKeysRight[0];
+												
+												// Queue the animations!
+												var keysToMove = leftCount - keysLeft.length;
+												deshabilitarBotonesBMas();
+												encolarOperacionBMas("borrarElementoDeNodoHojaConUnderAIzqBMas("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoPadre+")");
+												if (vuelta == "normal")
+												{
+													ejecutarAnimacionBMas();
+												}
+												for (var i = 0; i < keysToMove; i++) {
+													var divKey = allKeys[leftCount - keysToMove + i];
+													encolarOperacionBMas("redistribuirAIzqBMas("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+divKey+",'extremo')");
+												}
+												
+												// Update in-memory models
+												eval(nodo+".elementos = newKeysLeft");
+												eval(nodoDerecho+".elementos = newKeysRight");
+												eval(padre+".elementos["+posIntermedia+"] = parentKey");
 											}
 										}else
 										{
