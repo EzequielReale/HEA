@@ -338,7 +338,7 @@ function redistribuirADerBMas(altura,nodo,posicionElemento,elementoIntermedioPad
 	var nodoDivElementoPadre=idDivElementoPadre.substr(1,idDivElementoPadre.length-2);
 	var posicionDivElementoPadre=idDivElementoPadre.substr(idDivElementoPadre.length-1);
 	//me quedo con el div del elemento del hermano derecho que pasa al padre
-	var divElementoHermanoIzquierdo=obtenerUltimoElementoDeNodo(contenedorElementosHermanoIzquierdo);
+	var divElementoHermanoIzquierdo=obtenerUltimoElementoDeNodoBMas(contenedorElementosHermanoIzquierdo);
 	var elementoHermanoIzquierdo=divElementoHermanoIzquierdo.firstChild.nodeValue;
 	var idElementoHermanoIzquierdo=divElementoHermanoIzquierdo.id;
 	var alturaDivElementoHermanoIzquierdo=idElementoHermanoIzquierdo[0];
@@ -349,9 +349,9 @@ function redistribuirADerBMas(altura,nodo,posicionElemento,elementoIntermedioPad
 	//borro el elemento del padre 
 	borrarElementoDeNodoHojaSinUnderBMas(alturaDivElementoPadre,nodoDivElementoPadre,posicionDivElementoPadre,true);
 	//inserto el elemento del hermano izquierdo en el padre
-	ordenarNodo(alturaDivElementoPadre,nodoDivElementoPadre,elementoHermanoIzquierdo);
-	//inserto el elemento del hermanoIzquierdo en el nodo en underflow
-	ordenarNodo(altura,nodo,elementoHermanoIzquierdo);
+	ordenarNodoBMas(alturaDivElementoPadre,nodoDivElementoPadre,elementoHermanoIzquierdo);
+	//inserto el elemento del padre en el nodo en underflow
+	ordenarNodoBMas(altura,nodo,elementoIntermedioPadre);
 	var mensaje="- Redistribuci\u00f3n a derecha.";
 	mostrarMensajeOperacionBMas(mensaje);
 	habilitarBotonesBMas();

@@ -323,8 +323,7 @@ NodoBMas.extensions.push(function(me) {
 												ejecutarAnimacionBMas();
 											}
 											for (var i = 0; i < keysToMove; i++) {
-												var divKey = allKeys[allKeys.length - 1 - i];
-												encolarOperacionBMas("redistribuirADerBMas("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+divKey+",'extremo')");
+												encolarOperacionBMas("redistribuirADerBMas("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoPadre+",'extremo')");
 											}
 											
 											// Update in-memory models
@@ -470,8 +469,7 @@ NodoBMas.extensions.push(function(me) {
 												ejecutarAnimacionBMas();
 											}
 											for (var i = 0; i < keysToMove; i++) {
-												var divKey = allKeys[allKeys.length - 1 - i];
-												encolarOperacionBMas("redistribuirADerBMas("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+divKey+",'extremo')");
+												encolarOperacionBMas("redistribuirADerBMas("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoPadre+",'extremo')");
 											}
 											
 											// Update in-memory models

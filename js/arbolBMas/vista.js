@@ -8,6 +8,7 @@ function efectoTitilacionBMas(idNodoATitilar) { sharedEfectoTitilacion(idNodoATi
 function decrementarAlturaBMas(nodo) { sharedDecrementarAltura(nodo, decrementarAlturaBMas); }
 function modificarAlturaHijosRaizBMas(nodo) { sharedModificarAlturaHijosRaiz(nodo, modificarAlturaHijosRaizBMas); }
 function moverArbolParaScrollBMas() { sharedMoverArbolParaScroll(obtenerHijoMasIzquierdodelArbolBMas, dibujarEnlacesBMas); }
+function positionBMas(element) { return position(element); }
 
 function marcarCaminoBusquedaBMas(elemento,ultimoElemento,existeElemento)
 {
@@ -235,7 +236,7 @@ function obtenerHijoMasIzquierdodelArbolBMas(hijoIzquierdo)
 {
 	if(hijoIzquierdo.childNodes.length > 1)
 	{
-		id=obtenerHijoMasIzquierdodelArbol(hijoIzquierdo.firstChild.nextSibling);
+		id=obtenerHijoMasIzquierdodelArbolBMas(hijoIzquierdo.firstChild.nextSibling);
 		return id;
 	}else
 	{
@@ -280,8 +281,8 @@ function dibujarEnlaceEntreNodosBMas(divPadre,posicionContenedor)
 			for(var x=1;x<=divPadre.childNodes.length-1;x++)
 			{
 					if(!puntero || !hijo) break;
-					var posicionPuntero=positionBMas(puntero);
-					var posicionHijo=positionBMas(hijo);
+					var posicionPuntero=position(puntero);
+					var posicionHijo=position(hijo);
 					var coordenadaXPuntero=parseFloat(posicionPuntero.left)-parseFloat(posicionContenedor.left);
 					var coordenadaYPuntero=parseFloat(posicionPuntero.top)-parseFloat(posicionContenedor.top)+30;
 					contexto.moveTo(coordenadaXPuntero,coordenadaYPuntero);
@@ -306,8 +307,8 @@ function dibujarEnlaceEntreNodosBMas(divPadre,posicionContenedor)
 			for(var x=1;x<=divPadre.childNodes.length-2;x++)
 			{
 					if(!puntero || !hijo) break;
-					var posicionPuntero=positionBMas(puntero);
-					var posicionHijo=positionBMas(hijo);
+					var posicionPuntero=position(puntero);
+					var posicionHijo=position(hijo);
 					var coordenadaXPuntero=parseFloat(posicionPuntero.left)-parseFloat(posicionContenedor.left);
 					var coordenadaYPuntero=parseFloat(posicionPuntero.top)-parseFloat(posicionContenedor.top)+30;
 					contexto.moveTo(coordenadaXPuntero,coordenadaYPuntero);
@@ -417,6 +418,35 @@ function calcularCantidadHijosRamaBMas(rama)
 			}
         });
 	return cantidadHijos;
+}
+
+/*FUNCION MUY IMPORTANTE!!!! QUE RECIBE UN NODO Y CENTRA SUS HIJOS EN FUNCION A EL. ESTA FUNCION ES UTILIZADA PARA RENDERIZAR EL ARBOL*/
+function centrarHijosEnFuncionAPadreBMas(idNodoPadre)
+{
+	var padre=document.getElementById(idNodoPadre);
+	var cantidadHijos=calcularCantidadHijosRamaBMas(padre);
+	var ancho=(cantidadHijos * anchoTotalNodo)+((cantidadHijos-1)*distanciaEntreNodos);
+	var medio=parseFloat(ancho / 2);
+	var posicionHijoMasIzquierdo=medio*(-1);
+	//me quedo con el nodo del extremo mas izquierdo del arbol
+	var extremoIzquierdo=padre.firstChild.nextSibling;
+	while(extremoIzquierdo.childNodes.length > 1)
+	{
+		extremoIzquierdo=extremoIzquierdo.firstChild.nextSibling;
+	}
+	var hijoIzquierdo=padre.firstChild.nextSibling;
+	//me quedo con la posicion real del nodo mas extremo del arbol
+	var posExtremoIzquierdo=position(hijoIzquierdo);
+	var leftExtremoIzquierdo=posExtremoIzquierdo.left;
+	//me quedo con la posicion real del primer hijo del padre
+	var posHijoIzquierdo=position(hijoIzquierdo);
+	var leftHijoIzquierdo=posHijoIzquierdo.left;
+	//calculo la distancia entre ambos nodos
+	var distancia=leftHijoIzquierdo-leftExtremoIzquierdo;
+	//acomodo los hijos
+	posicionHijoMasIzquierdo=posicionHijoMasIzquierdo+distancia+(anchoTotalNodo/2);
+	hijoIzquierdo.style.left=posicionHijoMasIzquierdo;
+	corrimientoADerechaBMas(hijoIzquierdo.id);
 }
 
 function destruirArbolBMas()

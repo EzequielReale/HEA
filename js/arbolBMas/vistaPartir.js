@@ -531,11 +531,11 @@ function finalizarDistribucionBMas(idNodoOverFlow,idNodoIzquierdo,idNodoDerecho,
 	nodoOverFlow.firstChild.nextSibling.appendChild(document.createTextNode(elementoAPromocionar));
 	/*borro los elementos de explicacion*/
 	var divElementoOverFlow=document.getElementById('desborde');
-	nodoOverFlow.removeChild(divElementoOverFlow);
+	if(divElementoOverFlow && divElementoOverFlow.parentNode) divElementoOverFlow.parentNode.removeChild(divElementoOverFlow);
 	var divNuevoNodoIzquierdo=document.getElementById('explicacionNuevoNodoIzquierdo');
-	nodoIzquierdo.removeChild(divNuevoNodoIzquierdo);
+	if(divNuevoNodoIzquierdo && divNuevoNodoIzquierdo.parentNode) divNuevoNodoIzquierdo.parentNode.removeChild(divNuevoNodoIzquierdo);
 	var divNuevoNodoDerecho=document.getElementById('explicacionNuevoNodoDerecho');
-	nodoDerecho.removeChild(divNuevoNodoDerecho);
+	if(divNuevoNodoDerecho && divNuevoNodoDerecho.parentNode) divNuevoNodoDerecho.parentNode.removeChild(divNuevoNodoDerecho);
 	var terminoMoverParaScroll=moverArbolParaScrollBMas();
 	var botonInsertar=document.getElementById("insertar");
 }
