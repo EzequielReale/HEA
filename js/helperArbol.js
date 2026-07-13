@@ -134,35 +134,31 @@ function sharedDecrementarAltura(nodo, selfFn) {
     idNodo = nodo.id;
     $("#" + idNodo).find("div").each(function () {
         var idActual = $(this).attr("id");
-        var primerPos = idActual[0];
-        if (primerPos === "E") {
-            var alturaElemento = idActual[1];
-            var alturaElementoDecrementada = parseInt(alturaElemento) - 1;
-            var valor = "E" + alturaElementoDecrementada + idActual.substr(2, idActual.length - 2);
-            $(this).attr("id", valor);
-        } else if (primerPos === "P") {
-            var alturaPuntero = idActual[1];
-            var alturaPunteroDecrementada = parseInt(alturaPuntero) - 1;
-            var valor = "P" + alturaPunteroDecrementada + idActual.substr(2, idActual.length - 3) + idActual.substr(idActual.length - 1);
-            $(this).attr("id", valor);
-        } else if (primerPos === "N") {
-            var alturaActualNode = idActual[1];
-            var alturaDecrementadaNode = parseInt(alturaActualNode) - 1;
-            var valor = "N" + alturaDecrementadaNode + idActual.substr(2, idActual.length - 2);
-            $(this).attr("id", valor);
-        } else {
-            var alturaContenido = idActual[0];
-            var alturaContenidoDecrementada = parseInt(alturaContenido) - 1;
-            var valor = alturaContenidoDecrementada + idActual.substr(1, idActual.length - 2) + idActual.substr(idActual.length - 1);
-            $(this).attr("id", valor);
+        if (idActual) {
+            var primerPos = idActual[0];
+            if (primerPos === "E") {
+                var alturaElemento = idActual[1];
+                var alturaElementoDecrementada = parseInt(alturaElemento) - 1;
+                var valor = "E" + alturaElementoDecrementada + idActual.substr(2, idActual.length - 2);
+                $(this).attr("id", valor);
+            } else if (primerPos === "P") {
+                var alturaPuntero = idActual[1];
+                var alturaPunteroDecrementada = parseInt(alturaPuntero) - 1;
+                var valor = "P" + alturaPunteroDecrementada + idActual.substr(2, idActual.length - 3) + idActual.substr(idActual.length - 1);
+                $(this).attr("id", valor);
+            } else if (primerPos === "N") {
+                var alturaActualNode = idActual[1];
+                var alturaDecrementadaNode = parseInt(alturaActualNode) - 1;
+                var valor = "N" + alturaDecrementadaNode + idActual.substr(2, idActual.length - 2);
+                $(this).attr("id", valor);
+            } else if (primerPos >= '0' && primerPos <= '9') {
+                var alturaContenido = idActual[0];
+                var alturaContenidoDecrementada = parseInt(alturaContenido) - 1;
+                var valor = alturaContenidoDecrementada + idActual.substr(1, idActual.length - 2) + idActual.substr(idActual.length - 1);
+                $(this).attr("id", valor);
+            }
         }
     });
-
-    for (var j = 0; j <= nodo.childNodes.length - 1; j++) {
-        if (nodo.childNodes[j].nodeName === "DIV") {
-            selfFn(nodo.childNodes[j]);
-        }
-    }
 }
 
 function sharedModificarAlturaHijosRaiz(nodo, selfFn) {
@@ -173,35 +169,31 @@ function sharedModificarAlturaHijosRaiz(nodo, selfFn) {
     idNodo = nodo.id;
     $("#" + idNodo).find("div").each(function () {
         var idActual = $(this).attr("id");
-        var primerPos = idActual[0];
-        if (primerPos === "E") {
-            var alturaElemento = idActual[1];
-            var alturaElementoIncrementada = parseInt(alturaElemento) + 1;
-            var valor = "E" + alturaElementoIncrementada + idActual.substr(2, idActual.length - 2);
-            $(this).attr("id", valor);
-        } else if (primerPos === "P") {
-            var alturaPuntero = idActual[1];
-            var alturaPunteroIncrementada = parseInt(alturaPuntero) + 1;
-            var valor = "P" + alturaPunteroIncrementada + idActual.substr(2, idActual.length - 3) + idActual.substr(idActual.length - 1);
-            $(this).attr("id", valor);
-        } else if (primerPos === "N") {
-            var alturaActualNode = idActual[1];
-            var alturaIncrementadaNode = parseInt(alturaActualNode) + 1;
-            var valor = "N" + alturaIncrementadaNode + idActual.substr(2, idActual.length - 2);
-            $(this).attr("id", valor);
-        } else {
-            var alturaContenido = idActual[0];
-            var alturaContenidoIncrementada = parseInt(alturaContenido) + 1;
-            var valor = alturaContenidoIncrementada + idActual.substr(1, idActual.length - 2) + idActual.substr(idActual.length - 1);
-            $(this).attr("id", valor);
+        if (idActual) {
+            var primerPos = idActual[0];
+            if (primerPos === "E") {
+                var alturaElemento = idActual[1];
+                var alturaElementoIncrementada = parseInt(alturaElemento) + 1;
+                var valor = "E" + alturaElementoIncrementada + idActual.substr(2, idActual.length - 2);
+                $(this).attr("id", valor);
+            } else if (primerPos === "P") {
+                var alturaPuntero = idActual[1];
+                var alturaPunteroIncrementada = parseInt(alturaPuntero) + 1;
+                var valor = "P" + alturaPunteroIncrementada + idActual.substr(2, idActual.length - 3) + idActual.substr(idActual.length - 1);
+                $(this).attr("id", valor);
+            } else if (primerPos === "N") {
+                var alturaActualNode = idActual[1];
+                var alturaIncrementadaNode = parseInt(alturaActualNode) + 1;
+                var valor = "N" + alturaIncrementadaNode + idActual.substr(2, idActual.length - 2);
+                $(this).attr("id", valor);
+            } else if (primerPos >= '0' && primerPos <= '9') {
+                var alturaContenido = idActual[0];
+                var alturaContenidoIncrementada = parseInt(alturaContenido) + 1;
+                var valor = alturaContenidoIncrementada + idActual.substr(1, idActual.length - 2) + idActual.substr(idActual.length - 1);
+                $(this).attr("id", valor);
+            }
         }
     });
-
-    for (var j = 0; j <= nodo.childNodes.length - 1; j++) {
-        if (nodo.childNodes[j].nodeName === "DIV") {
-            selfFn(nodo.childNodes[j]);
-        }
-    }
 }
 
 function sharedMoverArbolParaScroll(obtenerHijoMasIzquierdoFn, dibujarEnlacesFn) {
