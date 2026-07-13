@@ -382,141 +382,94 @@ NodoBMas.extensions.push(function(me) {
 									}
 								}else
 								{
-									/*Es un nodo intermedio el que produce underflow utilizo siempre la politica de pedir primero
-									al hermano izquierdo y en caso de que no me pueda pasar preguntar al derecho y si tampoco me 
-									puede pasar fusiono con nodo izquierdo*/
-									//me quedo con la posicion del hermano adyacente izquierdo
 									posicionHermanoIzq=parseInt(nodo.substr(nodo.length-2,1))-1;
-									//me quedo con el nodo hermano adyacente izquierdo
 									nodoIzquierdo=nodo.substr(0,nodo.length-2)+posicionHermanoIzq+"]";
-									//pregunto si el hermano adyacente izquierdo puede cederme un elemento
-									if(eval(nodoIzquierdo+".elementos.length-1") >= minElementos)//puede cederme
-									{
-										//pueden cederme un elemento el hermano izquierdo hago la redistribucion
-										//me quedo con la posicion del elemento del nodo padre que hace de divisor entre los nodos
-										posIntermedia=parseInt(numeroNodo)-1;
-										//guardo el elemento del nodo padre 
-										elementoPadre=eval(padre+".elementos["+posIntermedia+"]");
+									posicionHermanoDer=parseInt(nodo.substr(nodo.length-2,1))+1;
+									nodoDerecho=nodo.substr(0,nodo.length-2)+posicionHermanoDer+"]";
 
-										if(eval(nodoIzquierdo+".hijos").length != 0)
-										{
-											// Internal node!
-											// First copy parent divisor into the slot of the deleted element
-											eval(expresionCompleta+"="+elementoPadre);
-											
-											var keysLeft = eval(nodoIzquierdo+".elementos");
-											var keysRight = eval(nodo+".elementos");
-											var allKeys = keysLeft.concat(keysRight);
-											allKeys.sort(function(a,b){return a-b;});
-											
-											var N = allKeys.length;
-											var leftCount = Math.floor((N - 1) / 2);
-											var rightCount = N - 1 - leftCount;
-											
-											var parentKey = allKeys[leftCount];
-											var newKeysLeft = allKeys.slice(0, leftCount);
-											var newKeysRight = allKeys.slice(leftCount + 1);
-											
-											// Queue the animations!
-											var keysToMove = keysLeft.length - leftCount;
-											deshabilitarBotonesBMas();
-											encolarOperacionBMas("borrarElementoDeNodoIntermedioConUnderADerBMas("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoPadre+")");
-											for (var i = 0; i < keysToMove; i++) {
-												var divKey = allKeys[allKeys.length - keysRight.length - i];
-												encolarOperacionBMas("redistribuirADerConHijosBMas("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+divKey+",'extremo')");
-											}
-											
-											// Update in-memory models
-											eval(nodoIzquierdo+".elementos = newKeysLeft");
-											eval(nodo+".elementos = newKeysRight");
-											eval(padre+".elementos["+posIntermedia+"] = parentKey");
-											
-											// Move children if any
-											var childrenLeft = eval(nodoIzquierdo+".hijos") || [];
-											var childrenRight = eval(nodo+".hijos") || [];
-											if (childrenLeft.length > 0 || childrenRight.length > 0) {
-												var allChildren = childrenLeft.concat(childrenRight);
-												var newChildrenLeft = allChildren.slice(0, leftCount + 1);
-												var newChildrenRight = allChildren.slice(leftCount + 1);
-												eval(nodoIzquierdo+".hijos = newChildrenLeft");
-												eval(nodo+".hijos = newChildrenRight");
-											}
-										}
-										else
-										{
-											// Leaf node!
-											var posABorrarEnNodo = me.calcularPosicionElementoGrafico(expresionCompleta);
-											me.borrarElementoDeVector(nodo + ".elementos", posABorrarEnNodo);
-											
-											var keysLeft = eval(nodoIzquierdo+".elementos");
-											var keysRight = eval(nodo+".elementos");
-											var allKeys = keysLeft.concat(keysRight);
-											allKeys.sort(function(a,b){return a-b;});
-											
-											var N = allKeys.length;
-											var leftCount = Math.floor(N / 2);
-											var rightCount = N - leftCount;
-											
-											var newKeysLeft = allKeys.slice(0, leftCount);
-											var newKeysRight = allKeys.slice(leftCount);
-											var parentKey = newKeysRight[0];
-											
-											// Queue the animations!
-											var keysToMove = rightCount - keysRight.length;
-											deshabilitarBotonesBMas();
-											encolarOperacionBMas("borrarElementoDeNodoHojaConUnderADerBMas("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoPadre+")");
-											if (vuelta == "normal")
-											{
-												ejecutarAnimacionBMas();
-											}
-											for (var i = 0; i < keysToMove; i++) {
-												var parentDivisorForAnim = (i == 0) ? elementoPadre : allKeys[leftCount + keysToMove - i];
-												encolarOperacionBMas("redistribuirADerBMas("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+parentDivisorForAnim+",'extremo')");
-											}
-											
-											// Update in-memory models
-											eval(nodoIzquierdo+".elementos = newKeysLeft");
-											eval(nodo+".elementos = newKeysRight");
-											eval(padre+".elementos["+posIntermedia+"] = parentKey");
-										}
-									}else
-									{
-										/*no puede cederme un elemento el hermano izquierdo por lo tanto le pregunto al hermano
-										derecho*/
-										//me quedo con la posicion del hermano adyacente derecho
-										posicionHermanoDer=parseInt(nodo.substr(nodo.length-2,1))+1;
-										//me quedo con el nodo hermano adyacente derecho
-										nodoDerecho=nodo.substr(0,nodo.length-2)+posicionHermanoDer+"]";
-										//pregunto si el hermano adyacente derecho puede cederme un elemento
-										if(eval(nodoDerecho+".elementos.length-1") >= minElementos)//puede cederme
-										{
-											//pueden cederme un elemento el hermano derecho hago la redistribucion
-											//me quedo con la posicion del elemento del nodo padre que hace de divisor entre los nodos
-											posIntermedia=parseInt(numeroNodo);
-											/*guardo el elemento del nodo padre que sera reemplazado por el elemento mas chico del
-											nodoDerecho*/
+									function tratarRedistribucionIzquierda() {
+										if(eval(nodoIzquierdo+".elementos.length-1") >= minElementos) {
+											posIntermedia=parseInt(numeroNodo)-1;
 											elementoPadre=eval(padre+".elementos["+posIntermedia+"]");
-
-											if(eval(nodoDerecho+".hijos").length != 0)
-											{
-												// Internal node! (Behaves like B-Tree but Right-heavy)
-												// First copy parent divisor into the slot of the deleted element
+											if(eval(nodoIzquierdo+".hijos").length != 0) {
 												eval(expresionCompleta+"="+elementoPadre);
-												
+												var keysLeft = eval(nodoIzquierdo+".elementos");
+												var keysRight = eval(nodo+".elementos");
+												var allKeys = keysLeft.concat(keysRight);
+												allKeys.sort(function(a,b){return a-b;});
+												var N = allKeys.length;
+												var leftCount = Math.floor((N - 1) / 2);
+												var rightCount = N - 1 - leftCount;
+												var parentKey = allKeys[leftCount];
+												var newKeysLeft = allKeys.slice(0, leftCount);
+												var newKeysRight = allKeys.slice(leftCount + 1);
+												var keysToMove = keysLeft.length - leftCount;
+												deshabilitarBotonesBMas();
+												encolarOperacionBMas("borrarElementoDeNodoIntermedioConUnderADerBMas("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoPadre+")");
+												for (var i = 0; i < keysToMove; i++) {
+													var divKey = allKeys[allKeys.length - keysRight.length - i];
+													encolarOperacionBMas("redistribuirADerConHijosBMas("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+divKey+",'extremo')");
+												}
+												eval(nodoIzquierdo+".elementos = newKeysLeft");
+												eval(nodo+".elementos = newKeysRight");
+												eval(padre+".elementos["+posIntermedia+"] = parentKey");
+												var childrenLeft = eval(nodoIzquierdo+".hijos") || [];
+												var childrenRight = eval(nodo+".hijos") || [];
+												if (childrenLeft.length > 0 || childrenRight.length > 0) {
+													var allChildren = childrenLeft.concat(childrenRight);
+													var newChildrenLeft = allChildren.slice(0, leftCount + 1);
+													var newChildrenRight = allChildren.slice(leftCount + 1);
+													eval(nodoIzquierdo+".hijos = newChildrenLeft");
+													eval(nodo+".hijos = newChildrenRight");
+												}
+											} else {
+												var posABorrarEnNodo = me.calcularPosicionElementoGrafico(expresionCompleta);
+												me.borrarElementoDeVector(nodo + ".elementos", posABorrarEnNodo);
+												var keysLeft = eval(nodoIzquierdo+".elementos");
+												var keysRight = eval(nodo+".elementos");
+												var allKeys = keysLeft.concat(keysRight);
+												allKeys.sort(function(a,b){return a-b;});
+												var N = allKeys.length;
+												var leftCount = Math.floor(N / 2);
+												var rightCount = N - leftCount;
+												var newKeysLeft = allKeys.slice(0, leftCount);
+												var newKeysRight = allKeys.slice(leftCount);
+												var parentKey = newKeysRight[0];
+												var keysToMove = rightCount - keysRight.length;
+												deshabilitarBotonesBMas();
+												encolarOperacionBMas("borrarElementoDeNodoHojaConUnderADerBMas("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoPadre+")");
+												if (vuelta == "normal") {
+													ejecutarAnimacionBMas();
+												}
+												for (var i = 0; i < keysToMove; i++) {
+													var parentDivisorForAnim = (i == 0) ? elementoPadre : allKeys[leftCount + keysToMove - i];
+													encolarOperacionBMas("redistribuirADerBMas("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+parentDivisorForAnim+",'extremo')");
+												}
+												eval(nodoIzquierdo+".elementos = newKeysLeft");
+												eval(nodo+".elementos = newKeysRight");
+												eval(padre+".elementos["+posIntermedia+"] = parentKey");
+											}
+											return true;
+										}
+										return false;
+									}
+
+									function tratarRedistribucionDerecha() {
+										if(eval(nodoDerecho+".elementos.length-1") >= minElementos) {
+											posIntermedia=parseInt(numeroNodo);
+											elementoPadre=eval(padre+".elementos["+posIntermedia+"]");
+											if(eval(nodoDerecho+".hijos").length != 0) {
+												eval(expresionCompleta+"="+elementoPadre);
 												var keysLeft = eval(nodo+".elementos");
 												var keysRight = eval(nodoDerecho+".elementos");
 												var allKeys = keysLeft.concat(keysRight);
 												allKeys.sort(function(a,b){return a-b;});
-												
 												var N = allKeys.length;
 												var leftCount = Math.floor((N - 1) / 2);
 												var rightCount = N - 1 - leftCount;
-												
 												var parentKey = allKeys[leftCount];
 												var newKeysLeft = allKeys.slice(0, leftCount);
 												var newKeysRight = allKeys.slice(leftCount + 1);
-												
-												// Queue the animations!
 												var keysToMove = keysRight.length - rightCount;
 												deshabilitarBotonesBMas();
 												encolarOperacionBMas("borrarElementoDeNodoIntermedioConUnderAIzqBMas("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoPadre+")");
@@ -524,13 +477,9 @@ NodoBMas.extensions.push(function(me) {
 													var divKey = allKeys[keysLeft.length - 1 + i];
 													encolarOperacionBMas("redistribuirAIzqConHijosBMas("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+divKey+",'extremo')");
 												}
-												
-												// Update in-memory models
 												eval(nodo+".elementos = newKeysLeft");
 												eval(nodoDerecho+".elementos = newKeysRight");
 												eval(padre+".elementos["+posIntermedia+"] = parentKey");
-												
-												// Move children if any
 												var childrenLeft = eval(nodo+".hijos") || [];
 												var childrenRight = eval(nodoDerecho+".hijos") || [];
 												if (childrenLeft.length > 0 || childrenRight.length > 0) {
@@ -540,94 +489,127 @@ NodoBMas.extensions.push(function(me) {
 													eval(nodo+".hijos = newChildrenLeft");
 													eval(nodoDerecho+".hijos = newChildrenRight");
 												}
-											}
-											else
-											{
-												// Leaf node! (Cede directly without pulling down)
+											} else {
 												var posABorrarEnNodo = me.calcularPosicionElementoGrafico(expresionCompleta);
 												me.borrarElementoDeVector(nodo + ".elementos", posABorrarEnNodo);
-												
 												var keysLeft = eval(nodo+".elementos");
 												var keysRight = eval(nodoDerecho+".elementos");
 												var allKeys = keysLeft.concat(keysRight);
 												allKeys.sort(function(a,b){return a-b;});
-												
 												var N = allKeys.length;
 												var leftCount = Math.floor(N / 2);
-												
 												var newKeysLeft = allKeys.slice(0, leftCount);
 												var newKeysRight = allKeys.slice(leftCount);
 												var parentKey = newKeysRight[0];
-												
-												// Queue the animations!
 												var keysToMove = leftCount - keysLeft.length;
 												deshabilitarBotonesBMas();
 												encolarOperacionBMas("borrarElementoDeNodoHojaConUnderAIzqBMas("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoPadre+")");
-												if (vuelta == "normal")
-												{
+												if (vuelta == "normal") {
 													ejecutarAnimacionBMas();
 												}
 												for (var i = 0; i < keysToMove; i++) {
 													var parentDivisorForAnim = (i == 0) ? elementoPadre : allKeys[leftCount - keysToMove + i];
 													encolarOperacionBMas("redistribuirAIzqBMas("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+parentDivisorForAnim+",'extremo')");
 												}
-												
-												// Update in-memory models
 												eval(nodo+".elementos = newKeysLeft");
 												eval(nodoDerecho+".elementos = newKeysRight");
 												eval(padre+".elementos["+posIntermedia+"] = parentKey");
 											}
-										}else
-										{
-											/*El hermano derecho tampoco puede cederme por lo tanto hago una fusion con el hermano
-											izquierdo*/
-											//me quedo con la posicion del hermano adyacente izquierdo
-											posicionHermanoIzq=parseInt(nodo.substr(nodo.length-2,1))-1;
-											//me quedo con el nodo hermano adyacente izquierdo
-											nodoIzquierdo=nodo.substr(0,nodo.length-2)+posicionHermanoIzq+"]";
-											//me quedo con la posicion del elemento del nodo padre que hace de divisor entre los nodos
-											posIntermedia=parseInt(numeroNodo)-1;
-											/*me quedo con los elementos del nodo donde esta el elemento a eliminar sin el elemento 
-											que se elimina*/
-											vectorElementos=new Array();
-											for(x=0;x<=eval(nodo+".elementos").length-1;x++)
-											{
-												if(eval(nodo+".elementos"+"["+x+"]")!=elemento)
-												{
-													vectorElementos[x]=eval(nodo+".elementos"+"["+x+"]");
-												}
-											}
-											/*me quedo con el elemento que hace de divisor entre los nodos que fusionan*/
-											elementoDivisor=eval(padre+".elementos["+posIntermedia+"]");
-											/*paso los elementos del nodo donde elimine el elemento sin el elemento eliminado*/
-											for(i=0;i<=vectorElementos.length-1;i++)
-											{
-												eval(nodoIzquierdo+".elementos").push(vectorElementos[i]);
-											}
-											/*ordeno el nodo*/
-											eval(nodoIzquierdo+".elementos").sort(function(a,b){return a-b;});
-											if(eval(nodo+".hijos").length!=0)
-											{
-												hijosRotacion=nodo+".hijos["+0+"]";
-												eval(nodoIzquierdo+".hijos").push(eval(hijosRotacion));
-												eval(nodoIzquierdo+".elementos").push(elementoDivisor);
-												deshabilitarBotonesBMas();
-												encolarOperacionBMas("borrarFusionConHermanoIzquierdoBMas("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoDivisor+")");
-												encolarOperacionBMas("fusionConHermanoIzquierdoBMas("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoDivisor+",'extremo'"+")");
-											}else
-											{
-												deshabilitarBotonesBMas();
-												encolarOperacionBMas("borrarFusionConHermanoIzquierdoBMas("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoDivisor+")");
-												ejecutarAnimacionBMas();
-												encolarOperacionBMas("fusionConHermanoIzquierdoBMas("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoDivisor+",'extremo'"+")");
-											}
-											/*Elimino el nodo completo donde se encontraba el elemento a eliminar por la fusion*/
-											vectorDeHijos=padre+".hijos";
-											me.borrarElementoDeVector(vectorDeHijos,numeroNodo);
-											/*llamo recursivamente para eliminar el elemento del padre que se unio con la fusion*/
-											me.eliminarElemento(elementoDivisor,"recursion","redistribucion","expresion");
+											return true;
 										}
-										
+										return false;
+									}
+
+									function tratarFusionIzquierda() {
+										posIntermedia=parseInt(numeroNodo)-1;
+										var vectorElementos=new Array();
+										for(var x=0;x<=eval(nodo+".elementos").length-1;x++) {
+											if(eval(nodo+".elementos"+"["+x+"]")!=elemento) {
+												vectorElementos.push(eval(nodo+".elementos"+"["+x+"]"));
+											}
+										}
+										elementoDivisor=eval(padre+".elementos["+posIntermedia+"]");
+										for(var i=0;i<=vectorElementos.length-1;i++) {
+											eval(nodoIzquierdo+".elementos").push(vectorElementos[i]);
+										}
+										eval(nodoIzquierdo+".elementos").sort(function(a,b){return a-b;});
+										if(eval(nodo+".hijos").length!=0) {
+											hijosRotacion=nodo+".hijos["+0+"]";
+											eval(nodoIzquierdo+".hijos").push(eval(hijosRotacion));
+											eval(nodoIzquierdo+".elementos").push(elementoDivisor);
+											deshabilitarBotonesBMas();
+											encolarOperacionBMas("borrarFusionConHermanoIzquierdoBMas("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoDivisor+")");
+											encolarOperacionBMas("fusionConHermanoIzquierdoBMas("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoDivisor+",'extremo'"+")");
+										} else {
+											deshabilitarBotonesBMas();
+											encolarOperacionBMas("borrarFusionConHermanoIzquierdoBMas("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoDivisor+")");
+											ejecutarAnimacionBMas();
+											encolarOperacionBMas("fusionConHermanoIzquierdoBMas("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoDivisor+",'extremo'"+")");
+										}
+										vectorDeHijos=padre+".hijos";
+										me.borrarElementoDeVector(vectorDeHijos,numeroNodo);
+										me.eliminarElemento(elementoDivisor,"recursion","redistribucion","expresion");
+									}
+
+									function tratarFusionDerecha() {
+										posIntermedia=parseInt(numeroNodo);
+										var vectorElementos=new Array();
+										for(var x=0;x<=eval(nodo+".elementos").length-1;x++) {
+											if(eval(nodo+".elementos"+"["+x+"]")!=elemento) {
+												vectorElementos.push(eval(nodo+".elementos"+"["+x+"]"));
+											}
+										}
+										elementoDivisor=eval(padre+".elementos["+posIntermedia+"]");
+										for(var i=0;i<=vectorElementos.length-1;i++) {
+											eval(nodoDerecho+".elementos").push(vectorElementos[i]);
+										}
+										eval(nodoDerecho+".elementos").sort(function(a,b){return a-b;});
+										if(eval(nodo+".hijos").length!=0) {
+											hijosRotacion=nodo+".hijos["+0+"]";
+											eval(nodoDerecho+".hijos").unshift(eval(hijosRotacion));
+											eval(nodoDerecho+".elementos").unshift(elementoDivisor);
+										}
+										vectorDeHijos=padre+".hijos";
+										me.borrarElementoDeVector(vectorDeHijos,numeroNodo);
+										if(vuelta=="normal") {
+											deshabilitarBotones();
+											encolarOperacionBMas("borrarFusionConHermanoDerechoBMas("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoDivisor+")");
+											ejecutarAnimacionBMas();
+											encolarOperacionBMas("fusionConHermanoDerechoBMas("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoDivisor+")");
+										} else {
+											deshabilitarBotones();
+											encolarOperacionBMas("borrarFusionConHermanoDerechoBMas("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoDivisor+")");
+											encolarOperacionBMas("fusionConHermanoDerechoBMas("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoDivisor+")");
+										}
+										me.eliminarElemento(elementoDivisor,"recursion","redistribucion","expresion");
+									}
+
+									if (politica == "izquierda") {
+										if (!tratarRedistribucionIzquierda()) {
+											tratarFusionIzquierda();
+										}
+									} else if (politica == "derecha") {
+										if (!tratarRedistribucionDerecha()) {
+											tratarFusionDerecha();
+										}
+									} else if (politica == "izquierdaODer") {
+										if (!tratarRedistribucionIzquierda()) {
+											if (!tratarRedistribucionDerecha()) {
+												tratarFusionIzquierda();
+											}
+										}
+									} else if (politica == "derOIzq") {
+										if (!tratarRedistribucionDerecha()) {
+											if (!tratarRedistribucionIzquierda()) {
+												tratarFusionDerecha();
+											}
+										}
+									} else {
+										if (!tratarRedistribucionIzquierda()) {
+											if (!tratarRedistribucionDerecha()) {
+												tratarFusionIzquierda();
+											}
+										}
 									}
 								}
 							}

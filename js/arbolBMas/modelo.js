@@ -1,6 +1,7 @@
 document.write("<script type='text/javascript' src='js/controladorArbolBMas.js'></script>");
 var minElementos;
 var maxElementos; //variable que se setea en funcion del orden que selecciona el usuario
+var politica;
 
 function NodoBMas(){
 	var me=this;
@@ -8,12 +9,13 @@ function NodoBMas(){
 	me.hijos=new Array();
 	TreeHelpers.mixin(me);
 	
-	me.setearValoresBMas=function(orden)
+	me.setearValoresBMas=function(orden, poli)
 	{
 		ordenGlobal=orden;
 		maxElementos=orden-1;
 		minElementos=parseInt((orden/2)-1);
-		mensaje="- Se creo el \u00e1rbol B+ con un orden "+orden;
+		politica=poli;
+		mensaje="- Se creo el \u00e1rbol B+ con un orden "+orden+" y pol\u00edtica "+politica;
 		encolarOperacionBMas("crearArbolBMas("+orden+","+maxElementos+")");	
 		ejecutarAnimacionBMas();
 		encolarOperacionBMas("mostrarMensajeOperacion('"+mensaje+"')");
@@ -175,6 +177,7 @@ function NodoBMas(){
 		arbol=null;
 		encolarOperacionBMas("destruirArbolBMas()");
 		ejecutarAnimacionBMas();
+		habilitarPoliticas();
 	}
 	
 	for (var i = 0; i < NodoBMas.extensions.length; i++) {

@@ -27,17 +27,30 @@
 					indice_politica=indice;
 				}else
 				{
-					var desicion=confirm("Ya existe un arbol creado. Realmente desea crear un arbol B* con otra politica y destruir el actual?");
+					var desicion=confirm("Ya existe un arbol creado. Realmente desea crear un arbol con otra politica y destruir el actual?");
 					if(desicion)
 					{
 						arbol.destruirArbolActual();
-						if(document.getElementById("orden").value >=4 )
+						var ordenVal = parseInt(document.getElementById("orden").value);
+						if(!isNaN(ordenVal) && ordenVal >= 4 )
 						{
 							creoArbol();
 							var politica=obtenerPolitica();
 							deshabilitarPoliticas();
-							arbol.setearValoresEstrella(parseInt(document.getElementById("orden").value),politica);
-							tipoArbol="arbolB*";
+							var tipo = document.getElementById('tipoArbol').value;
+							if(tipo == "arbolB")
+							{
+								arbol.setearValores(ordenVal, politica);
+								tipoArbol="arbolB";
+							}else if(tipo == "arbolB+")
+							{
+								arbol.setearValoresBMas(ordenVal, politica);
+								tipoArbol="arbolB+";
+							}else
+							{
+								arbol.setearValoresEstrella(ordenVal, politica);
+								tipoArbol="arbolB*";
+							}
 							indice_politica=indice;
 						}else
 						{
@@ -48,15 +61,14 @@
 						if(tipoArbol=="arbolB")//se intenta crear un arbol B
 						{
 							document.getElementById('tipoArbol').selectedIndex=0;
-							$("#opcionesArbolEstrella").addClass("nadaEstrella").removeClass("todoEstrella");
 						}else if(tipoArbol=="arbolB+")//se intenta crear un arbol B+
 						{
 							document.getElementById('tipoArbol').selectedIndex=1;
-							$("#opcionesArbolEstrella").addClass("nadaEstrella").removeClass("todoEstrella");
 						}else
 						{
-							formulario.politica[indice_politica].checked=true;
+							document.getElementById('tipoArbol').selectedIndex=2;
 						}
+						formulario.politica[indice_politica].checked=true;
 					}
 				}
 			}
@@ -94,23 +106,30 @@
                   }).blur(function(){
                           $("#formulario").removeClass("boton3").addClass("nada");
                   });
-                  $("#opcionesArbolEstrella").addClass("nadaEstrella");
+                  $("#opcionesArbolEstrella").addClass("todoEstrella").removeClass("nadaEstrella");
                   $(".estrella").change(function() {
 					  var val = $(this).val();
                       if (val != '') {
-                          if(val == 'arbolB*')
-						  {
-                             $("#opcionesArbolEstrella").addClass("todoEstrella").removeClass("nadaEstrella");
-							 for(var i=0;i<document.getElementById('form1').politica.length;i++)
-							{
-									document.getElementById('form1').politica[i].disabled=false;
-		
-							}
-                          }else{
-                             $("#opcionesArbolEstrella").removeClass("todoEstrella").addClass("nadaEstrella");
+                          $("#opcionesArbolEstrella").addClass("todoEstrella").removeClass("nadaEstrella");
+                          for(var i=0;i<document.getElementById('form1').politica.length;i++)
+                          {
+                              var rad = document.getElementById('form1').politica[i];
+                              if(val != 'arbolB*' && rad.value == 'izqYDer')
+                              {
+                                  rad.disabled = true;
+                                  if(rad.checked)
+                                  {
+                                      document.getElementById('form1').politica[0].checked = true;
+                                  }
+                              }
+                              else
+                              {
+                                  rad.disabled = false;
+                              }
                           }
                      }
-                   });
+                    });
+                  $(".estrella").change();
 				  $(".velocidad").change(function() {
 					  var valorVelocidad = $(this).val();
 					  var velocidades = {
@@ -219,10 +238,10 @@
                       <input type="radio" name="politica" value="derOIzq" id="politica" class="boton" onClick="analizarPolitica(this.form,3)">
                       Der o Izq
                    </label>
-                   <label>
+                 <!--  <label>
                       <input type="radio" name="politica" value="izqYDer" id="politica" class="boton" onClick="analizarPolitica(this.form,4)">
                       Izq y Der
-                   </label>
+                   </label> -->
                  </div>
               </div>
             </form>

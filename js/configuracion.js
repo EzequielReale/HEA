@@ -216,18 +216,18 @@ $(document).ready(function (){
 
 	function crearYSetearArbol(tipo, orden) {
 		creoArbol();
+		var politica=obtenerPolitica();
+		deshabilitarPoliticas();
 		if(tipo=='arbolB')
 		{
-			arbol.setearValores(orden);
+			arbol.setearValores(orden, politica);
 			tipoArbol="arbolB";
 		}else if(tipo=='arbolB+')
 		{
-			arbol.setearValoresBMas(orden);
+			arbol.setearValoresBMas(orden, politica);
 			tipoArbol="arbolB+";
 		}else
 		{
-			var politica=obtenerPolitica();
-			deshabilitarPoliticas();
 			arbol.setearValoresEstrella(orden,politica);
 			tipoArbol="arbolB*";
 		}

@@ -1,18 +1,20 @@
 document.write("<script type='text/javascript' src='js/controladorArbolB.js'></script>");
 var minElementos;
 var maxElementos; //variable que se setea en funcion del orden que selecciona el usuario
+var politica;
 
 function NodoB(){
 	var me=this;
 	me.elementos=new Array();
 	me.hijos=new Array();
 	TreeHelpers.mixin(me);
-	me.setearValores=function(orden)
+	me.setearValores=function(orden, poli)
 	{
 		ordenGlobal=orden;
 		maxElementos=orden-1;
 		minElementos=parseInt((orden/2)-1);
-		mensaje="- Se creo el \u00e1rbol B con un orden "+orden;
+		politica=poli;
+		mensaje="- Se creo el \u00e1rbol B con un orden "+orden+" y pol\u00edtica "+politica;
 		encolarOperacion("crearArbol("+orden+","+maxElementos+")");	
 		ejecutarAnimacion();
 		encolarOperacion("mostrarMensajeOperacion('"+mensaje+"')");	
