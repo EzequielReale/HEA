@@ -129,7 +129,7 @@ function dibujarEnlacesEstrella()
 /*FUNCION QUE MARCA EL CAMINO HACIA UN ELEMENTO CAMBIANDO DE COLOR CADA ELEMENTO E INDICANDO SI SE MUEVE A DERECHA O IZQUIERDA EN FUNCION DE SI EL ELEMENTO ES MAYOR O MENOS AL ELEMENTO EN QUE SE ENCUENTRA EN UN MOMENTO DADO LA BUSQUEDA*/
 function marcarCaminoBusquedaEstrella(elemento,ultimoElemento,existeElemento)
 {
-	for(var x=0;x<=vectorCamino.length;x++)
+	for(var x=0;x<vectorCamino.length;x++)
 	{
 		var idNodoAMarcar=vectorCamino[x];
 		var nodoAMarcar=document.getElementById(idNodoAMarcar);
@@ -178,13 +178,14 @@ function marcarCaminoBusquedaEstrella(elemento,ultimoElemento,existeElemento)
 				}
 			}
 		}
+	ejecutarProximaAnimacionEstrella();
 }
 
 /*FUNCION QUE VUELVE EL ARBOL AL ESTADO ANTERIOR A REALIZAR UNA BUSQUEDA, RESETENADO LOS COLORES Y ELIMINANDO LAS EXPLICACIONES INCORPORADAS EN FUNCION MARCARCAMINODEBUSQUEDA*/
 function rollBackEstrella()
 {
 	var longitudVector=vectorCamino.length;
-	for(var x=0;x<=longitudVector;x++)
+	for(var x=0;x<longitudVector;x++)
 	{
 		var idNodoAMarcar=vectorCamino[x]
 		var nodoAMarcar=document.getElementById(idNodoAMarcar);
@@ -193,16 +194,29 @@ function rollBackEstrella()
 			nodoAMarcar.style.backgroundColor='#D1DFDE';
 		}	
 	}
-	for(var i=0;i<=longitudVector;i++)
-	{
-		vectorCamino[i]=null;
-		vectorCamino.length=0;
-	}
+	vectorCamino.length=0;
 	var divExplicacionBusqueda=document.getElementById("explicacionBusqueda");
 	if(divExplicacionBusqueda && divExplicacionBusqueda.lastChild)
 	{
 		divExplicacionBusqueda.removeChild(divExplicacionBusqueda.lastChild);
 	}
+}
+
+function destruirArbolEstrella()
+{
+	var contenedor=document.getElementById("contenedor");
+	var raiz=document.getElementById("N00");
+	var historial=document.getElementById("explicacionHistorial");
+	while (historial.hasChildNodes()) 
+	{
+    	historial.removeChild(historial.lastChild);
+	}
+	if (raiz) 
+	{
+		contenedor.removeChild(raiz);
+	}
+	borrarEnlacesEstrella();
+	ejecutarProximaAnimacionEstrella();
 }
 
 /*FUNCION QUE MUEBRA LA CREACION DEL ARBOL EN FUNCION DEL ORDEN QUE LLEGA COMO PARAMETRO CREANDO UN ARBOL VACIO PREPARADO PARA PODER EMPEZAR A INSERTAR, BORRAR Y BUSCAR ELEMENTOS*/

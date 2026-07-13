@@ -3,11 +3,14 @@ var arbol;
 function ajustarTamanioCanvas(canvas) {
 	var maxRight = 0;
 	var maxBottom = 0;
+	var container = document.getElementById("contenedor");
+	var posicionContenedor = position(container);
 	$("#contenedor").find("div").each(function(i){
 		var idActual = $(this).attr("id");
 		if (idActual && idActual[0] === "N") {
-			var left = parseFloat($(this).css("left")) || 0;
-			var top = parseFloat($(this).css("top")) || 0;
+			var pos = position(this);
+			var left = pos.left - posicionContenedor.left;
+			var top = pos.top - posicionContenedor.top;
 			var width = $(this).outerWidth() || 0;
 			var height = $(this).outerHeight() || 0;
 			if (left + width > maxRight) {
@@ -20,8 +23,16 @@ function ajustarTamanioCanvas(canvas) {
 	});
 	var containerWidth = $("#wrapperContenedor").width() || 1000;
 	var containerHeight = $("#wrapperContenedor").height() || 500;
-	canvas.width = Math.max(containerWidth, maxRight + 100);
-	canvas.height = Math.max(containerHeight, maxBottom + 100);
+	var newWidth = Math.max(containerWidth, maxRight + 100);
+	var newHeight = Math.max(containerHeight, maxBottom + 100);
+	if (canvas.width !== newWidth || canvas.height !== newHeight) {
+		canvas.width = newWidth;
+		canvas.height = newHeight;
+		if (typeof contexto !== 'undefined' && contexto) {
+			contexto.strokeStyle = '#CCC';
+			contexto.lineWidth   = 2;
+		}
+	}
 }
 
 function borrarEnlacesConAjuste(canvas) {

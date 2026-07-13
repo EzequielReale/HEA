@@ -588,8 +588,12 @@ function destruirArbol()
 	{
     	historial.removeChild(historial.lastChild);
 	}
-	contenedor.removeChild(raiz);
+	if (raiz) 
+	{
+		contenedor.removeChild(raiz);
+	}
 	borrarEnlaces();
+	ejecutarProximaAnimacion();
 }
 
 //FINALIZAR PARTIR NODO

@@ -134,7 +134,7 @@ function dibujarEnlaces()
 /*FUNCION QUE MARCA EL CAMINO HACIA UN ELEMENTO CAMBIANDO DE COLOR CADA ELEMENTO E INDICANDO SI SE MUEVE A DERECHA O IZQUIERDA EN FUNCION DE SI EL ELEMENTO ES MAYOR O MENOS AL ELEMENTO EN QUE SE ENCUENTRA EN UN MOMENTO DADO LA BUSQUEDA*/
 function marcarCaminoBusqueda(elemento,ultimoElemento,existeElemento)
 {
-	for(var x=0;x<=vectorCamino.length;x++)
+	for(var x=0;x<vectorCamino.length;x++)
 	{
 		var idNodoAMarcar=vectorCamino[x];
 		var nodoAMarcar=document.getElementById(idNodoAMarcar);
@@ -183,13 +183,14 @@ function marcarCaminoBusqueda(elemento,ultimoElemento,existeElemento)
 				}
 			}
 		}
+	ejecutarProximaAnimacion();
 }
 
 /*FUNCION QUE VUELVE EL ARBOL AL ESTADO ANTERIOR A REALIZAR UNA BUSQUEDA, RESETENADO LOS COLORES Y ELIMINANDO LAS EXPLICACIONES INCORPORADAS EN FUNCION MARCARCAMINODEBUSQUEDA*/
 function rollBack()
 {
 	var longitudVector=vectorCamino.length;
-	for(var x=0;x<=longitudVector;x++)
+	for(var x=0;x<longitudVector;x++)
 	{
 		var idNodoAMarcar=vectorCamino[x]
 		var nodoAMarcar=document.getElementById(idNodoAMarcar);
@@ -198,11 +199,7 @@ function rollBack()
 			nodoAMarcar.style.backgroundColor='#D1DFDE';
 		}	
 	}
-	for(var i=0;i<=longitudVector;i++)
-	{
-		vectorCamino[i]=null;
-		vectorCamino.length=0;
-	}
+	vectorCamino.length=0;
 	var divExplicacionBusqueda=document.getElementById("explicacionBusqueda");
 	if(divExplicacionBusqueda && divExplicacionBusqueda.lastChild)
 	{

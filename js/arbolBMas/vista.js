@@ -12,7 +12,7 @@ function positionBMas(element) { return position(element); }
 
 function marcarCaminoBusquedaBMas(elemento,ultimoElemento,existeElemento)
 {
-	for(var x=0;x<=vectorCaminoBMas.length;x++)
+	for(var x=0;x<vectorCaminoBMas.length;x++)
 	{
 		var idNodoAMarcar=vectorCaminoBMas[x];
 		var nodoAMarcar=document.getElementById(idNodoAMarcar);
@@ -62,13 +62,14 @@ function marcarCaminoBusquedaBMas(elemento,ultimoElemento,existeElemento)
 				}
 			}
 		}
+	ejecutarProximaAnimacionBMas();
 }
 
 /*FUNCION QUE VUELVE EL ARBOL AL ESTADO ANTERIOR A REALIZAR UNA BUSQUEDA, RESETENADO LOS COLORES Y ELIMINANDO LAS EXPLICACIONES INCORPORADAS EN FUNCION MARCARCAMINODEBUSQUEDA*/
 function rollBackBMas(altura,nodo,posicion,elemento)
 {
 	var longitudVector=vectorCaminoBMas.length;
-	for(var x=0;x<=longitudVector;x++)
+	for(var x=0;x<longitudVector;x++)
 	{
 		var idNodoAMarcar=vectorCaminoBMas[x]
 		var nodoAMarcar=document.getElementById(idNodoAMarcar);
@@ -77,11 +78,7 @@ function rollBackBMas(altura,nodo,posicion,elemento)
 			nodoAMarcar.style.backgroundColor='#D1DFDE';
 		}	
 	}
-	for(var i=0;i<=longitudVector;i++)
-	{
-		vectorCaminoBMas[i]=null;
-		vectorCaminoBMas.length=0;
-	}
+	vectorCaminoBMas.length=0;
 	var divExplicacionBusqueda=document.getElementById("explicacionBusqueda");
 	if(divExplicacionBusqueda && divExplicacionBusqueda.lastChild)
 	{
@@ -458,6 +455,10 @@ function destruirArbolBMas()
 	{
     	historial.removeChild(historial.lastChild);
 	}
-	contenedor.removeChild(raiz);
+	if (raiz) 
+	{
+		contenedor.removeChild(raiz);
+	}
 	borrarEnlacesBMas();
+	ejecutarProximaAnimacionBMas();
 }
