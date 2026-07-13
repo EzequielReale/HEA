@@ -83,7 +83,10 @@ function rollBackBMas(altura,nodo,posicion,elemento)
 		vectorCaminoBMas.length=0;
 	}
 	var divExplicacionBusqueda=document.getElementById("explicacionBusqueda");
-	divExplicacionBusqueda.removeChild(divExplicacionBusqueda.lastChild);
+	if(divExplicacionBusqueda && divExplicacionBusqueda.lastChild)
+	{
+		divExplicacionBusqueda.removeChild(divExplicacionBusqueda.lastChild);
+	}
 }
 
 
@@ -261,7 +264,21 @@ function insertarConOverflowBMas(altura,nodo,posicion,elemento)
 	var nodoAInsertar=document.getElementById(idNodoAInsertar);
 	/*me quedo con el elemento mas grande del nodo*/
 	var ultimoPuntero=nodoAInsertar.lastChild;
-	var numeroMasGrande=ultimoPuntero.previousSibling.lastChild.nodeValue;
+	var numeroMasGrande=null;
+	var divActual=ultimoPuntero ? ultimoPuntero.previousSibling : null;
+	while(divActual)
+	{
+		if(divActual.className === "elemento" && divActual.hasChildNodes() && divActual.firstChild)
+		{
+			numeroMasGrande=parseInt(divActual.firstChild.nodeValue);
+			break;
+		}
+		divActual=divActual.previousSibling;
+	}
+	if(numeroMasGrande === null)
+	{
+		numeroMasGrande=elemento;
+	}
 	/*creo el div que me hara desbordar el nodo*/
 	if(elemento < numeroMasGrande)
 	{
@@ -325,8 +342,12 @@ function partirRaizBMas(elementoAPromocionar)
 			distribuirElementosBMas("E00","E10","E11",elementoAPromocionar);
 			centrarHijosEnFuncionAPadreBMas("N10");
 			centrarHijosEnFuncionAPadreBMas("N11");
-			setTimeout("centrarHijosEnFuncionAPadreBMas('N00')",3500);
-			setTimeout("finalizarDistribucionBMas('E00','E10','E11',elementoAPromocionar)",velocidad_transicion);	
+			setTimeout(function() { centrarHijosEnFuncionAPadreBMas('N00'); }, 3500);
+			(function(elemProm) {
+				setTimeout(function() {
+					finalizarDistribucionBMas('E00','E10','E11',elemProm);
+				}, velocidad_transicion);
+			})(elementoAPromocionar);
 	}else
 	{
 		
@@ -344,7 +365,11 @@ function partirRaizBMas(elementoAPromocionar)
 		crearNuevoNodoBMas(numeroNodo,nuevoTop,nuevoLeft,"derecho");	
 		distribuirElementosBMas("E00","E10","E11",elementoAPromocionar);
 		centrarHijosEnFuncionAPadreBMas("N00");
-		setTimeout("finalizarDistribucionBMas('E00','E10','E11',elementoAPromocionar)",velocidad_transicion);
+		(function(elemProm) {
+			setTimeout(function() {
+				finalizarDistribucionBMas('E00','E10','E11',elemProm);
+			}, velocidad_transicion);
+		})(elementoAPromocionar);
 		
 	}
 	if(vectorNumeracionBMas.length == 0)
@@ -731,6 +756,7 @@ function rotularNodoBMas(divPadre,posicionContenedor)
 	var hijo=divPadre.firstChild.nextSibling;
 	for(var x=1;x<=divPadre.childNodes.length-1;x++)
 	{
+		if(!hijo) break;
 		var posicionNodo=position(hijo);
 		var coordenadaXNodo=parseFloat(posicionNodo.left)-parseFloat(posicionContenedor.left)-50;
 		var coordenadaYNodo=parseFloat(posicionNodo.top)-parseFloat(posicionContenedor.top)+10;			
@@ -756,6 +782,7 @@ function dibujarEnlaceEntreNodosBMas(divPadre,posicionContenedor)
 			var hijo=divPadre.firstChild.nextSibling;
 			for(var x=1;x<=divPadre.childNodes.length-1;x++)
 			{
+					if(!puntero || !hijo) break;
 					var posicionPuntero=positionBMas(puntero);
 					var posicionHijo=positionBMas(hijo);
 					//Dibujo en el contexto del canvas
@@ -783,6 +810,7 @@ function dibujarEnlaceEntreNodosBMas(divPadre,posicionContenedor)
 			var hijo=divPadre.firstChild.nextSibling;
 			for(var x=1;x<=divPadre.childNodes.length-2;x++)
 			{
+					if(!puntero || !hijo) break;
 					var posicionPuntero=positionBMas(puntero);
 					var posicionHijo=positionBMas(hijo);
 					//Dibujo en el contexto del canvas
@@ -984,18 +1012,26 @@ function partirNodoBMas(altura,nodo,posicionAPromocionar,elementoAPromocionar,po
 	{
 		idDivPadreNodo=divPadreNodo.id;
 		pos=idDivPadreNodo.substr(2,idDivPadreNodo.length-2);
-		setTimeout("ordenarNodoBMas(alturaNodoPadre,pos,elementoAPromocionar)",5000);
+		(function(altPadre, p, elemProm) {
+			setTimeout(function() {
+				ordenarNodoBMas(altPadre, p, elemProm);
+			}, 5000);
+		})(alturaNodoPadre, pos, elementoAPromocionar);
 	}
 	/*finalizo la division y promocion*/
 	 idPadreNodoDesbordado=divPadreNodoDesbordado.id;	
 	 numeroNodo=nodo;
 	 alturaNodo=altura;
-	setTimeout("finalizarPartirNodoBMas(idDivEnglobaDesbordado+'Provisorio',idDivEnglobaDesbordado,idEnglobaDesbordadoDerecho,idPadreNodoDesbordado,numeroNodo,alturaNodo)",velocidad_transicion);
+	(function(idDivEngloba, idDivNuevoIzq, idDivNuevoDer, idDivPad, numNod, altNod) {
+		setTimeout(function() {
+			finalizarPartirNodoBMas(idDivEngloba + 'Provisorio', idDivNuevoIzq, idDivNuevoDer, idDivPad, numNod, altNod);
+		}, velocidad_transicion);
+	})(idDivEnglobaDesbordado, idDivEnglobaDesbordado, idEnglobaDesbordadoDerecho, idPadreNodoDesbordado, numeroNodo, alturaNodo);
 	var idNodoMensaje="N"+altura+nodo+"Provisorio";
 	var nodoMensaje=document.getElementById(idNodoMensaje);
 	var numeroNodoMensaje=nodoMensaje.style.zIndex;
 	var mensaje="- Desborde del nodo "+numeroNodoMensaje+". Divisi\u00f3n y promoci\u00f3n del elemento "+elementoAPromocionar;
-	mostrarMensajeOperacionBMas(mensaje);
+	sharedMostrarMensajeSinAvanzar(mensaje);
 }
 
 
@@ -1120,13 +1156,18 @@ elementoNuevo.style.color=color_texto_nodo;
 function finalizarPartirNodoBMas(idDivEnglobaDesbordado,idDivNuevoNodoIzquierdo,idDivNuevoNodoDerecho,idDivPadre,numeroNodo,alturaNodo)
 {
 	/*me quedo con el div provisorio que engloba al nodo desbordado*/
-	var divEnglobaDesbordado=document.getElementById(idDivEnglobaDesbordado);
+	var divEnglobaDesbordado=obtenerElementoPorIdConAjusteDeAltura(idDivEnglobaDesbordado);
+	if (!divEnglobaDesbordado) {
+		borrarEnlacesBMas();
+		setTimeout("moverArbolParaScrollBMas()",20);
+		return;
+	}
 	/*me quedo con el nuevo nodo izquierdo*/
-	var nuevoNodoIzquierdo=document.getElementById(idDivNuevoNodoIzquierdo);
+	var nuevoNodoIzquierdo=obtenerElementoPorIdConAjusteDeAltura(idDivNuevoNodoIzquierdo);
 	/*me quedo con el nuevo nodo derecho*/
-	var nuevoNodoDerecho=document.getElementById(idDivNuevoNodoDerecho);
-	/*me quedo con el nodo padre del nodo desbordado*/
-	var divPadreDesbordado=document.getElementById(idDivPadre);
+	var nuevoNodoDerecho=obtenerElementoPorIdConAjusteDeAltura(idDivNuevoNodoDerecho);
+	/*me quedo con el nodo padre del nodo desbordado - use actual parentNode*/
+	var divPadreDesbordado=divEnglobaDesbordado.parentNode;
 	/*determino si el nodo desbordado es el mas izq, el mas der o intermedio*/
 	var alerta=divPadreDesbordado.childNodes.length-2;
 	//me quedo con la raiz del arbol
@@ -1164,9 +1205,9 @@ function finalizarPartirNodoBMas(idDivEnglobaDesbordado,idDivNuevoNodoIzquierdo,
 	}
 	/*borro los elementos de explicacion*/
 	divExplicacionIzquierdo=document.getElementById('explicacionNuevoNodoIzquierdo');
-	divParcialIzquierdo.removeChild(divExplicacionIzquierdo);
+	if(divExplicacionIzquierdo && divExplicacionIzquierdo.parentNode) divExplicacionIzquierdo.parentNode.removeChild(divExplicacionIzquierdo);
 	divExplicacionDerecho=document.getElementById('explicacionNuevoNodoDerecho');
-	divParcialDerecho.removeChild(divExplicacionDerecho);
+	if(divExplicacionDerecho && divExplicacionDerecho.parentNode) divExplicacionDerecho.parentNode.removeChild(divExplicacionDerecho);
 	borrarEnlacesBMas();
 	setTimeout("moverArbolParaScrollBMas()",20)
 }

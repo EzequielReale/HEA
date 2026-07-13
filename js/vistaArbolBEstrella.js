@@ -37,6 +37,7 @@ function rotularNodoEstrella(divPadre,posicionContenedor)
 	var hijo=divPadre.firstChild.nextSibling;
 	for(var x=1;x<=divPadre.childNodes.length-1;x++)
 	{
+		if(!hijo) break;
 		var posicionNodo=position(hijo);
 		var coordenadaXNodo=parseFloat(posicionNodo.left)-parseFloat(posicionContenedor.left)-50;
 		var coordenadaYNodo=parseFloat(posicionNodo.top)-parseFloat(posicionContenedor.top)+15;			
@@ -46,7 +47,6 @@ function rotularNodoEstrella(divPadre,posicionContenedor)
 			hijo=hijo.nextSibling;
 		}
 	}
-	
 	
 }
 
@@ -62,6 +62,7 @@ function dibujarEnlaceEntreNodosEstrella(divPadre,posicionContenedor)
 			var hijo=divPadre.firstChild.nextSibling;
 			for(var x=1;x<=divPadre.childNodes.length-1;x++)
 			{
+					if(!puntero || !hijo) break;
 					var posicionPuntero=position(puntero);
 					var posicionHijo=position(hijo);
 					//Dibujo en el contexto del canvas
@@ -89,6 +90,7 @@ function dibujarEnlaceEntreNodosEstrella(divPadre,posicionContenedor)
 			var hijo=divPadre.firstChild.nextSibling;
 			for(var x=1;x<=divPadre.childNodes.length-2;x++)
 			{
+					if(!puntero || !hijo) break;
 					var posicionPuntero=position(puntero);
 					var posicionHijo=position(hijo);
 					//Dibujo en el contexto del canvas
@@ -214,7 +216,10 @@ function rollBackEstrella()
 		vectorCamino.length=0;
 	}
 	var divExplicacionBusqueda=document.getElementById("explicacionBusqueda");
-	divExplicacionBusqueda.removeChild(divExplicacionBusqueda.lastChild);
+	if(divExplicacionBusqueda && divExplicacionBusqueda.lastChild)
+	{
+		divExplicacionBusqueda.removeChild(divExplicacionBusqueda.lastChild);
+	}
 }
 
 /*FUNCION QUE MUESTRA LA CREACION DEL ARBOL EN FUNCION DEL ORDEN QUE LLEGA COMO PARAMETRO CREANDO UN ARBOL VACIO PREPARADO PARA PODER EMPEZAR A INSERTAR, BORRAR Y BUSCAR ELEMENTOS*/
@@ -352,7 +357,21 @@ function insertarConOverflowEstrella(altura,nodo,posicion,elemento)
 	var nodoAInsertar=document.getElementById(idNodoAInsertar);
 	/*me quedo con el elemento mas grande del nodo*/
 	var ultimoPuntero=nodoAInsertar.lastChild;
-	var numeroMasGrande=ultimoPuntero.previousSibling.lastChild.nodeValue;
+	var numeroMasGrande=null;
+	var divActual=ultimoPuntero ? ultimoPuntero.previousSibling : null;
+	while(divActual)
+	{
+		if(divActual.className === "elemento" && divActual.hasChildNodes() && divActual.firstChild)
+		{
+			numeroMasGrande=parseInt(divActual.firstChild.nodeValue);
+			break;
+		}
+		divActual=divActual.previousSibling;
+	}
+	if(numeroMasGrande === null)
+	{
+		numeroMasGrande=elemento;
+	}
 	/*creo el div que me hara desbordar el nodo*/
 	if(elemento < numeroMasGrande)
 	{
@@ -735,7 +754,7 @@ function partirNodoEstrella(altura,nodo,posicionAPromocionar,elementoAPromociona
 	var nodoMensaje=document.getElementById(idNodoMensaje);
 	var numeroNodoMensaje=nodoMensaje.style.zIndex;
 	var mensaje="- Desborde del nodo "+numeroNodoMensaje+". Divisi\u00f3n y promoci\u00f3n del elemento "+elementoAPromocionar;
-	mostrarMensajeOperacionEstrella(mensaje);
+	sharedMostrarMensajeSinAvanzar(mensaje);
 }
 
 
@@ -2323,13 +2342,18 @@ function destruirArbolEstrella()
 function finalizarPartirNodoEstrella(idDivEnglobaDesbordado,idDivNuevoNodoIzquierdo,idDivNuevoNodoDerecho,idDivPadre,numeroNodo,alturaNodo)
 {
 	/*me quedo con el div provisorio que engloba al nodo desbordado*/
-	var divEnglobaDesbordado=document.getElementById(idDivEnglobaDesbordado);
+	var divEnglobaDesbordado=obtenerElementoPorIdConAjusteDeAltura(idDivEnglobaDesbordado);
+	if (!divEnglobaDesbordado) {
+		borrarEnlacesEstrella();
+		setTimeout("moverArbolParaScrollEstrella()",20);
+		return;
+	}
 	/*me quedo con el nuevo nodo izquierdo*/
-	var nuevoNodoIzquierdo=document.getElementById(idDivNuevoNodoIzquierdo);
+	var nuevoNodoIzquierdo=obtenerElementoPorIdConAjusteDeAltura(idDivNuevoNodoIzquierdo);
 	/*me quedo con el nuevo nodo derecho*/
-	var nuevoNodoDerecho=document.getElementById(idDivNuevoNodoDerecho);
-	/*me quedo con el nodo padre del nodo desbordado*/
-	var divPadreDesbordado=document.getElementById(idDivPadre);
+	var nuevoNodoDerecho=obtenerElementoPorIdConAjusteDeAltura(idDivNuevoNodoDerecho);
+	/*me quedo con el nodo padre del nodo desbordado - use actual parentNode*/
+	var divPadreDesbordado=divEnglobaDesbordado.parentNode;
 	/*determino si el nodo desbordado es el mas izq, el mas der o intermedio*/
 	var alerta=divPadreDesbordado.childNodes.length-2;
 	//me quedo con la raiz del arbol
@@ -2367,9 +2391,9 @@ function finalizarPartirNodoEstrella(idDivEnglobaDesbordado,idDivNuevoNodoIzquie
 	}
 	/*borro los elementos de explicacion*/
 	divExplicacionIzquierdo=document.getElementById('explicacionNuevoNodoIzquierdo');
-	divParcialIzquierdo.removeChild(divExplicacionIzquierdo);
+	if(divExplicacionIzquierdo && divExplicacionIzquierdo.parentNode) divExplicacionIzquierdo.parentNode.removeChild(divExplicacionIzquierdo);
 	divExplicacionDerecho=document.getElementById('explicacionNuevoNodoDerecho');
-	divParcialDerecho.removeChild(divExplicacionDerecho);
+	if(divExplicacionDerecho && divExplicacionDerecho.parentNode) divExplicacionDerecho.parentNode.removeChild(divExplicacionDerecho);
 	borrarEnlacesEstrella();
 	setTimeout("moverArbolParaScrollEstrella()",20);
 }
@@ -2439,7 +2463,21 @@ function insertarConOverflowRedistibuirDerecha(altura,nodo,posicion,elemento)
 	var nodoAInsertar=document.getElementById(idNodoAInsertar);
 	/*me quedo con el elemento mas grande del nodo*/
 	var ultimoPuntero=nodoAInsertar.lastChild;
-	var numeroMasGrande=ultimoPuntero.previousSibling.lastChild.nodeValue;
+	var numeroMasGrande=null;
+	var divActual=ultimoPuntero ? ultimoPuntero.previousSibling : null;
+	while(divActual)
+	{
+		if(divActual.className === "elemento" && divActual.hasChildNodes() && divActual.firstChild)
+		{
+			numeroMasGrande=parseInt(divActual.firstChild.nodeValue);
+			break;
+		}
+		divActual=divActual.previousSibling;
+	}
+	if(numeroMasGrande === null)
+	{
+		numeroMasGrande=elemento;
+	}
 	/*creo el div que me hara desbordar el nodo*/
 	if(elemento < numeroMasGrande)
 	{
@@ -2904,7 +2942,21 @@ function insertarConOverflowRedistibuirIzquierda(altura,nodo,posicion,elemento)
 	var nodoAInsertar=document.getElementById(idNodoAInsertar);
 	/*me quedo con el elemento mas grande del nodo*/
 	var ultimoPuntero=nodoAInsertar.lastChild;
-	var numeroMasGrande=ultimoPuntero.previousSibling.lastChild.nodeValue;
+	var numeroMasGrande=null;
+	var divActual=ultimoPuntero ? ultimoPuntero.previousSibling : null;
+	while(divActual)
+	{
+		if(divActual.className === "elemento" && divActual.hasChildNodes() && divActual.firstChild)
+		{
+			numeroMasGrande=parseInt(divActual.firstChild.nodeValue);
+			break;
+		}
+		divActual=divActual.previousSibling;
+	}
+	if(numeroMasGrande === null)
+	{
+		numeroMasGrande=elemento;
+	}
 	/*creo el div que me hara desbordar el nodo*/
 	if(elemento < numeroMasGrande)
 	{
@@ -3383,7 +3435,21 @@ function insertarConOverflowPoliticaY(altura,nodo,posicion,elemento)
 	var nodoAInsertar=document.getElementById(idNodoAInsertar);
 	/*me quedo con el elemento mas grande del nodo*/
 	var ultimoPuntero=nodoAInsertar.lastChild;
-	var numeroMasGrande=ultimoPuntero.previousSibling.lastChild.nodeValue;
+	var numeroMasGrande=null;
+	var divActual=ultimoPuntero ? ultimoPuntero.previousSibling : null;
+	while(divActual)
+	{
+		if(divActual.className === "elemento" && divActual.hasChildNodes() && divActual.firstChild)
+		{
+			numeroMasGrande=parseInt(divActual.firstChild.nodeValue);
+			break;
+		}
+		divActual=divActual.previousSibling;
+	}
+	if(numeroMasGrande === null)
+	{
+		numeroMasGrande=elemento;
+	}
 	/*creo el div que me hara desbordar el nodo*/
 	if(elemento < numeroMasGrande)
 	{

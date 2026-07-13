@@ -85,6 +85,20 @@ function sharedMostrarMensajeOperacion(mensaje, proximaAnimacionFn) {
     proximaAnimacionFn();
 }
 
+// Version that shows the message but does NOT advance the animation queue.
+// Used in partirNodo where finalizarPartirNodo is deferred via setTimeout
+// and must complete before the next queued operation runs.
+function sharedMostrarMensajeSinAvanzar(mensaje) {
+    var divExplicacion = document.getElementById('explicacionHistorial');
+    var parrafoNuevo = document.createElement('p');
+    parrafoNuevo.appendChild(document.createTextNode(mensaje));
+    if (divExplicacion.hasChildNodes()) {
+        divExplicacion.insertBefore(parrafoNuevo, divExplicacion.firstChild);
+    } else {
+        divExplicacion.appendChild(parrafoNuevo);
+    }
+}
+
 function sharedEfectoTitilacion(idNodoATitilar, proximaAnimacionFn) {
     $("#" + idNodoATitilar).effect("pulsate", { times: 5 }, 700, proximaAnimacionFn);
 }
@@ -389,3 +403,24 @@ var TreeHelpers = {
         };
     }
 };
+
+function obtenerElementoPorIdConAjusteDeAltura(id) {
+    if (!id) return null;
+    var el = document.getElementById(id);
+    if (el) return el;
+    
+    // If not found, try to increment the height digit (which is at index 0 or 1 depending on prefix)
+    var match = id.match(/^([N|E|P]?)(\d)(.*)$/);
+    if (match) {
+        var prefix = match[1];
+        var height = parseInt(match[2]);
+        var suffix = match[3];
+        for (var i = 1; i <= 3; i++) {
+            var newId = prefix + (height + i) + suffix;
+            el = document.getElementById(newId);
+            if (el) return el;
+        }
+    }
+    return null;
+}
+
