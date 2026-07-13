@@ -330,28 +330,28 @@ function redistribuirADerBMas(altura,nodo,posicionElemento,elementoIntermedioPad
 	var contenedorElementosPadre=padreNodos.firstChild;
 	//me quedo con el contenedor de elementos del nodo que borre elemento
 	var contenedorElementos=nodoElementos.firstChild;
-	//me quedo con el contenedor de elementos del hermano derecho
+	//me quedo con el contenedor de elementos del hermano izquierdo
 	var contenedorElementosHermanoIzquierdo=nodoHermanoIzquierdo.firstChild;
 	//me quedo con el div del elemento del padre
 	var idDivElementoPadre=buscarDivElementoDivisorBMas(contenedorElementosPadre,elementoIntermedioPadre);
 	var alturaDivElementoPadre=idDivElementoPadre[0];
 	var nodoDivElementoPadre=idDivElementoPadre.substr(1,idDivElementoPadre.length-2);
 	var posicionDivElementoPadre=idDivElementoPadre.substr(idDivElementoPadre.length-1);
-	//me quedo con el div del elemento del hermano derecho que pasa al padre
+	//me quedo con el div del elemento del hermano izquierdo que pasa al padre
 	var divElementoHermanoIzquierdo=obtenerUltimoElementoDeNodoBMas(contenedorElementosHermanoIzquierdo);
 	var elementoHermanoIzquierdo=divElementoHermanoIzquierdo.firstChild.nodeValue;
 	var idElementoHermanoIzquierdo=divElementoHermanoIzquierdo.id;
 	var alturaDivElementoHermanoIzquierdo=idElementoHermanoIzquierdo[0];
 	var nodoDivElementoHermanoIzquierdo=idElementoHermanoIzquierdo.substr(1,idElementoHermanoIzquierdo.length-2);
 	var posicionDivElementoHermanoIzquierdo=idElementoHermanoIzquierdo.substr(idElementoHermanoIzquierdo.length-1);
-	//borro el elemento del hermano izquierdo que pasa al padre
+	//borro el elemento del hermano izquierdo que pasa al padre y a la derecha
 	borrarElementoDeNodoHojaSinUnderBMas(alturaDivElementoHermanoIzquierdo,nodoDivElementoHermanoIzquierdo,posicionDivElementoHermanoIzquierdo,true);
-	//borro el elemento del padre 
+	//borro el elemento del padre que sera sobreescrito
 	borrarElementoDeNodoHojaSinUnderBMas(alturaDivElementoPadre,nodoDivElementoPadre,posicionDivElementoPadre,true);
-	//inserto el elemento del hermano izquierdo en el padre
+	//inserto el elemento del hermano izquierdo en el padre (sobrescribiendo el divisor)
 	ordenarNodoBMas(alturaDivElementoPadre,nodoDivElementoPadre,elementoHermanoIzquierdo);
-	//inserto el elemento del padre en el nodo en underflow
-	ordenarNodoBMas(altura,nodo,elementoIntermedioPadre);
+	//inserto el elemento del hermano izquierdo en el nodo en underflow
+	ordenarNodoBMas(altura,nodo,elementoHermanoIzquierdo);
 	var mensaje="- Redistribuci\u00f3n a derecha.";
 	mostrarMensajeOperacionBMas(mensaje);
 	habilitarBotonesBMas();

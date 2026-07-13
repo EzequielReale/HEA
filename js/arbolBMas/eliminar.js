@@ -173,8 +173,8 @@ NodoBMas.extensions.push(function(me) {
 												ejecutarAnimacionBMas();
 											}
 											for (var i = 0; i < keysToMove; i++) {
-												var divKey = allKeys[leftCount - keysToMove + i];
-												encolarOperacionBMas("redistribuirAIzqBMas("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+divKey+",'extremo')");
+												var parentDivisorForAnim = (i == 0) ? elementoPadre : allKeys[leftCount - keysToMove + i];
+												encolarOperacionBMas("redistribuirAIzqBMas("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+parentDivisorForAnim+",'extremo')");
 											}
 											
 											// Update in-memory models
@@ -323,7 +323,8 @@ NodoBMas.extensions.push(function(me) {
 												ejecutarAnimacionBMas();
 											}
 											for (var i = 0; i < keysToMove; i++) {
-												encolarOperacionBMas("redistribuirADerBMas("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoPadre+",'extremo')");
+												var parentDivisorForAnim = (i == 0) ? elementoPadre : allKeys[leftCount + keysToMove - i];
+												encolarOperacionBMas("redistribuirADerBMas("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+parentDivisorForAnim+",'extremo')");
 											}
 											
 											// Update in-memory models
@@ -469,12 +470,14 @@ NodoBMas.extensions.push(function(me) {
 												ejecutarAnimacionBMas();
 											}
 											for (var i = 0; i < keysToMove; i++) {
-												encolarOperacionBMas("redistribuirADerBMas("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoPadre+",'extremo')");
+												var parentDivisorForAnim = (i == 0) ? elementoPadre : allKeys[leftCount + keysToMove - i];
+												encolarOperacionBMas("redistribuirADerBMas("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+parentDivisorForAnim+",'extremo')");
 											}
 											
 											// Update in-memory models
 											eval(nodoIzquierdo+".elementos = newKeysLeft");
 											eval(nodo+".elementos = newKeysRight");
+											eval(padre+".elementos["+posIntermedia+"] = parentKey");
 										}
 									}else
 									{
@@ -565,8 +568,8 @@ NodoBMas.extensions.push(function(me) {
 													ejecutarAnimacionBMas();
 												}
 												for (var i = 0; i < keysToMove; i++) {
-													var divKey = allKeys[leftCount - keysToMove + i];
-													encolarOperacionBMas("redistribuirAIzqBMas("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+divKey+",'extremo')");
+													var parentDivisorForAnim = (i == 0) ? elementoPadre : allKeys[leftCount - keysToMove + i];
+													encolarOperacionBMas("redistribuirAIzqBMas("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+parentDivisorForAnim+",'extremo')");
 												}
 												
 												// Update in-memory models
