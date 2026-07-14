@@ -67,8 +67,8 @@ NodoBEstrella.extensions.push(function(me) {
 					elementoAPromocionar=eval(expresion+"[posicionAPromocionar]");
 					hijosNodoActual=expresion.substr(0,expresion.length-10);	
 					//creo los dos vectores que me representan la division
-					var nodoIzquierdo=new NodoB();
-					var nodoDerecho=new NodoB();
+					var nodoIzquierdo=new NodoBEstrella();
+					var nodoDerecho=new NodoBEstrella();
 					//distribuyo los elementos menores al elemento a promocionar al nodo izquierdo
 					for(var i=0;i<=eval(expresion).length-1;i++)
 					{
@@ -206,7 +206,7 @@ NodoBEstrella.extensions.push(function(me) {
 								encolarOperacion("deDosAtresConHermanoDerecho("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoAuxiliar+")");
 							}
 							/*llamo a la funcion que me fusiona creando de dos nodos tres 2/3 partes llenos*/
-							me.deDosATres(nodo,nodoDerecho,padre,posIntermedia,numeroNodo,expresion,politica,"fusionADerecha");
+							me.deDosATres(nodo,nodoDerecho,padre,posIntermedia,numeroNodo,expresion,expresionCompleta,politica,"fusionADerecha");
 						}
 					}else
 					{
@@ -283,7 +283,7 @@ NodoBEstrella.extensions.push(function(me) {
 									encolarOperacion("deDosAtresConHermanoIzquierdo("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoAuxiliar+")");
 								}
 								/*llamo a la funcion que me fusiona creando de dos nodos tres 2/3 partes llenos*/
-								me.deDosATres(nodo,nodoIzquierdo,padre,posIntermedia,numeroNodo,expresion,politica,"fusionAIzquierda");
+								me.deDosATres(nodo,nodoIzquierdo,padre,posIntermedia,numeroNodo,expresion,expresionCompleta,politica,"fusionAIzquierda");
 							}
 						}else
 						{
@@ -362,7 +362,7 @@ NodoBEstrella.extensions.push(function(me) {
 										encolarOperacion("deDosAtresConHermanoDerecho("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoAuxiliar+")");
 									}
 									/*llamo a la funcion que me fusiona creando de dos nodos tres 2/3 partes llenos*/
-									me.deDosATres(nodo,nodoDerecho,padre,posIntermedia,numeroNodo,expresion,politica,"fusionADerecha");
+									me.deDosATres(nodo,nodoDerecho,padre,posIntermedia,numeroNodo,expresion,expresionCompleta,politica,"fusionADerecha");
 							   }		
 							}else
 							{
@@ -439,7 +439,7 @@ NodoBEstrella.extensions.push(function(me) {
 											encolarOperacion("deDosAtresConHermanoIzquierdo("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoAuxiliar+")");
 										}
 										/*llamo a la funcion que me fusiona creando de dos nodos tres 2/3 partes llenos*/
-										me.deDosATres(nodo,nodoIzquierdo,padre,posIntermedia,numeroNodo,expresion,politica,"fusionAIzquierda");
+										me.deDosATres(nodo,nodoIzquierdo,padre,posIntermedia,numeroNodo,expresion,expresionCompleta,politica,"fusionAIzquierda");
 									}
 								}else
 								{
@@ -566,7 +566,7 @@ NodoBEstrella.extensions.push(function(me) {
 													encolarOperacion("deDosAtresConHermanoIzquierdo("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoAuxiliar+")");
 												}
 												/*llamo a la funcion que me fusiona creando de dos nodos tres 2/3 partes llenos*/
-												me.deDosATres(nodo,nodoIzquierdo,padre,posIntermedia,numeroNodo,expresion,politica,"fusionAIzquierda");
+												me.deDosATres(nodo,nodoIzquierdo,padre,posIntermedia,numeroNodo,expresion,expresionCompleta,politica,"fusionAIzquierda");
 											}
 										}
 									}else
@@ -692,7 +692,7 @@ NodoBEstrella.extensions.push(function(me) {
 														encolarOperacion("deDosAtresConHermanoDerecho("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoAuxiliar+")");
 													}
 													/*llamo a la funcion que me fusiona creando de dos nodos tres 2/3 partes llenos*/
-													me.deDosATres(nodo,nodoDerecho,padre,posIntermedia,numeroNodo,expresion,politica,"fusionADerecha");
+													me.deDosATres(nodo,nodoDerecho,padre,posIntermedia,numeroNodo,expresion,expresionCompleta,politica,"fusionADerecha");
 												}
 											}
 										}else
@@ -817,7 +817,7 @@ NodoBEstrella.extensions.push(function(me) {
 														encolarOperacion("detresACuatro("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoAuxiliar+")");
 													}
 													/*llamo a la funcion que me fusiona creando de dos nodos tres 2/3 partes llenos*/
-													me.deTresACuatro(nodo,nodoIzquierdo,nodoDerecho,padre,posIntermedia,posIntermedia+1,numeroNodo,expresion,politica);
+													me.deTresACuatro(nodo,nodoIzquierdo,nodoDerecho,padre,posIntermedia,posIntermedia+1,numeroNodo,expresion,expresionCompleta,politica);
 												}
 											}
 										}

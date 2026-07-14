@@ -107,7 +107,7 @@ function dibujarEnlacesEstrella()
 {
 	ajustarTamanioCanvas(divCanvas);
 	var container=document.getElementById("contenedor");
-	var posicionContenedor=positionEstrella(container);
+	var posicionContenedor=position(container);
 	contexto.beginPath();
 	$("#contenedor").find("div").each(function(i){
 			var idActual=$(this).attr("id");

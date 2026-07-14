@@ -114,7 +114,7 @@ function fusionConHermanoDerechoEstrella(altura,nodo,posicionElemento,elementoIn
 			vectorNumeracionEstrella.sort(function(a,b){return a-b;});
 			padreNodos.style.zIndex=nodoElementos.style.zIndex;
 			$('#'+idNodoElementos).animate({top:0,left:0},1250,function(){padreNodos.removeChild(nodoElementos)});
-			$('#'+idNodoHermanoDerecho).animate({top:0,left:0},1250,function(){padreNodos.removeChild(nodoHermanoDerecho);var container=document.getElementById("contenedor"); posicionContenedor=position(container);rotularNodo(padreNodos,posicionContenedor);});
+			$('#'+idNodoHermanoDerecho).animate({top:0,left:0},1250,function(){padreNodos.removeChild(nodoHermanoDerecho);var container=document.getElementById("contenedor"); posicionContenedor=position(container);rotularNodoEstrella(padreNodos,posicionContenedor);});
 			var mensaje="- Fusi\u00f3n con hermano derecho. Disminuci\u00f3n de altura.";
 			mostrarMensajeOperacionEstrella(mensaje);
 			habilitarBotonesEstrella();
@@ -268,7 +268,7 @@ function fusionConHermanoIzquierdoEstrella(altura,nodo,posicionElemento,elemento
 			vectorNumeracionEstrella.sort(function(a,b){return a-b;});
 			padreNodos.style.zIndex=nodoHermanoIzquierdo.style.zIndex;
 			$('#'+idNodoElementos).animate({top:0,left:0},1250,function(){padreNodos.removeChild(nodoElementos)});
-			$('#'+idNodoHermanoIzquierdo).animate({top:0,left:0},1250,function(){padreNodos.removeChild(nodoHermanoIzquierdo);var container=document.getElementById("contenedor"); posicionContenedor=position(container);rotularNodo(padreNodos,posicionContenedor);});
+			$('#'+idNodoHermanoIzquierdo).animate({top:0,left:0},1250,function(){padreNodos.removeChild(nodoHermanoIzquierdo);var container=document.getElementById("contenedor"); posicionContenedor=position(container);rotularNodoEstrella(padreNodos,posicionContenedor);});
 			var mensaje="- Fusi\u00f3n con hermano izquierdo. Disminuci\u00f3n de altura.";
 			mostrarMensajeOperacionEstrella(mensaje);
 			habilitarBotonesEstrella();
