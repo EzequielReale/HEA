@@ -19,13 +19,15 @@ NodoBEstrella.extensions.push(function(me) {
 				expresionEliminacion="me."+expresionEliminacion;
 				expresionCompleta=expresionEliminacion.substring(0,expresionEliminacion.length-3)+".elementos["+expresionEliminacion[expresionEliminacion.length-2]+"]";
 				//me quedo con el nodo donde se encuentra el elemento a eliminar
-				var nodo=expresionCompleta.substr(0,expresionCompleta.length-13);
+				var nodo=expresionCompleta.substring(0, expresionCompleta.lastIndexOf('.elementos['));
 				//me quedo con la posicion del elemento a borrar en el arreglo
-				var posABorrar=expresionCompleta.substr(expresionCompleta.length-2,1);
+				var posABorrar=expresionCompleta.match(/\.elementos\[(\d+)\]$/)[1];
 				//me quedo con el vector donde esta el elemento a borrar
-				var vector=expresionCompleta.substr(0,expresionCompleta.length-3);
-		        //me quedo con el padre del nodo donde esta el elemento a borrar
-				var padre=expresionCompleta.substr(0,expresionCompleta.length-22);
+				var vector=nodo+".elementos";
+				//me quedo con el padre del nodo y con el numero de hijo
+				var matchPadre=nodo.match(/(.*)\.hijos\[(\d+)\]$/);
+				var padre = matchPadre ? matchPadre[1] : "";
+				var numeroNodo = matchPadre ? matchPadre[2] : "";
 				//me fijo si el nodo a eliminar el elemento es hoja o si no es hoja pero viene de una fusion
 				//calculo la altura del arbol donde se va a insertar el nuevo elemento para poder graficar
 				alturaGrafico=me.calcularAlturaParaGrafico(expresionCompleta);
@@ -112,8 +114,7 @@ NodoBEstrella.extensions.push(function(me) {
 							}
 						}else
 						{
-							//me quedo con el numero de nodo del nodo a eliminar el elemento
-							numeroNodo=expresionCompleta.substr(expresionCompleta.length-15,1);
+							// numeroNodo is already parsed at the top
 							if(parseInt(numeroNodo)==0)//es el nodo de mas a la izquierda
 							{
 								//me quedo con la posicion del hermano adyacente derecho
@@ -123,6 +124,8 @@ NodoBEstrella.extensions.push(function(me) {
 								//pregunto si el hermano adyacente derecho puede cederme un elemento
 								if(eval(nodoDerecho+".elementos.length-1") >= minElementos)//puede cederme
 								{
+										posIntermedia=parseInt(numeroNodo);
+										elementoAuxiliar=eval(padre+".elementos["+posIntermedia+"]");
 										// First copy the parent divisor into the slot of the deleted element
 										eval(expresionCompleta+"="+elementoAuxiliar);
 										
@@ -254,6 +257,8 @@ NodoBEstrella.extensions.push(function(me) {
 									//pregunto si el hermano adyacente izquierdo puede cederme un elemento
 									if(eval(nodoIzquierdo+".elementos.length-1") >= minElementos)//puede cederme
 									{
+										posIntermedia=parseInt(numeroNodo)-1;
+										elementoAuxiliar=eval(padre+".elementos["+posIntermedia+"]");
 										// First copy the parent divisor into the slot of the deleted element
 										eval(expresionCompleta+"="+elementoAuxiliar);
 										
@@ -386,6 +391,8 @@ NodoBEstrella.extensions.push(function(me) {
 										//pregunto si el hermano adyacente derecho puede cederme un elemento
 										if(eval(nodoDerecho+".elementos.length-1") >= minElementos)//puede cederme
 										{
+											posIntermedia=parseInt(numeroNodo);
+											elementoAuxiliar=eval(padre+".elementos["+posIntermedia+"]");
 											// First copy the parent divisor into the slot of the deleted element
 											eval(expresionCompleta+"="+elementoAuxiliar);
 											
@@ -516,6 +523,8 @@ NodoBEstrella.extensions.push(function(me) {
 											//pregunto si el hermano adyacente izquierdo puede cederme un elemento
 											if(eval(nodoIzquierdo+".elementos.length-1") >= minElementos)//puede cederme
 											{
+												posIntermedia=parseInt(numeroNodo)-1;
+												elementoAuxiliar=eval(padre+".elementos["+posIntermedia+"]");
 												// First copy the parent divisor into the slot of the deleted element
 												eval(expresionCompleta+"="+elementoAuxiliar);
 												
@@ -645,6 +654,8 @@ NodoBEstrella.extensions.push(function(me) {
 												//pregunto si el hermano adyacente izquierdo puede cederme un elemento
 												if(eval(nodoIzquierdo+".elementos.length-1") >= minElementos)//puede cederme
 												{
+													posIntermedia=parseInt(numeroNodo)-1;
+													elementoAuxiliar=eval(padre+".elementos["+posIntermedia+"]");
 													// First copy the parent divisor into the slot of the deleted element
 													eval(expresionCompleta+"="+elementoAuxiliar);
 													
@@ -710,6 +721,8 @@ NodoBEstrella.extensions.push(function(me) {
 													//pregunto si el hermano adyacente derecho puede cederme un elemento
 													if(eval(nodoDerecho+".elementos.length-1") >= minElementos)//puede cederme
 													{
+														posIntermedia=parseInt(numeroNodo);
+														elementoAuxiliar=eval(padre+".elementos["+posIntermedia+"]");
 														// First copy the parent divisor into the slot of the deleted element
 														eval(expresionCompleta+"="+elementoAuxiliar);
 														
@@ -840,8 +853,10 @@ NodoBEstrella.extensions.push(function(me) {
 													//pregunto si el hermano adyacente derecho puede cederme un elemento
 													if(eval(nodoDerecho+".elementos.length-1") >= minElementos)//puede cederme
 													{
-										// First copy the parent divisor into the slot of the deleted element
-										eval(expresionCompleta+"="+elementoAuxiliar);
+														posIntermedia=parseInt(numeroNodo);
+														elementoAuxiliar=eval(padre+".elementos["+posIntermedia+"]");
+														// First copy the parent divisor into the slot of the deleted element
+														eval(expresionCompleta+"="+elementoAuxiliar);
 										
 										var keysLeft = eval(nodo+".elementos");
 										var keysRight = eval(nodoDerecho+".elementos");
@@ -905,6 +920,8 @@ NodoBEstrella.extensions.push(function(me) {
 															//pregunto si el hermano adyacente izquierdo puede cederme un elemento
 															if(eval(nodoIzquierdo+".elementos.length-1") >= minElementos)//puede cederme
 															{
+										posIntermedia=parseInt(numeroNodo)-1;
+										elementoAuxiliar=eval(padre+".elementos["+posIntermedia+"]");
 										// First copy the parent divisor into the slot of the deleted element
 										eval(expresionCompleta+"="+elementoAuxiliar);
 										
@@ -1035,6 +1052,8 @@ NodoBEstrella.extensions.push(function(me) {
 													//pregunto si el hermano adyacente izquierdo puede cederme un elemento
 													if(eval(nodoIzquierdo+".elementos.length-1") >= minElementos)//puede cederme
 													{
+										posIntermedia=parseInt(numeroNodo)-1;
+										elementoAuxiliar=eval(padre+".elementos["+posIntermedia+"]");
 										// First copy the parent divisor into the slot of the deleted element
 										eval(expresionCompleta+"="+elementoAuxiliar);
 										
@@ -1100,6 +1119,8 @@ NodoBEstrella.extensions.push(function(me) {
 														//pregunto si el hermano adyacente derecho puede cederme un elemento
 														if(eval(nodoDerecho+".elementos.length-1") >= minElementos)//puede cederme
 														{
+										posIntermedia=parseInt(numeroNodo);
+										elementoAuxiliar=eval(padre+".elementos["+posIntermedia+"]");
 										// First copy the parent divisor into the slot of the deleted element
 										eval(expresionCompleta+"="+elementoAuxiliar);
 										

@@ -133,11 +133,12 @@ function insertarConOverflowEstrella(altura,nodo,posicion,elemento)
 	nuevoDiv.style.height=25;
 	nuevoDiv.style.backgroundColor=color_nodo;
 	nuevoDiv.style.color=color_texto_nodo;
-	nuevoDiv.style.border=borde_element;
+	nuevoDiv.style.border=borde_elemento;
 	nuevoDiv.style.position='relative';
 	nuevoDiv.style.cssFloat='left';
 	nuevoDiv.appendChild(document.createTextNode(elementoNuevoDiv));
 	nodoAInsertar.appendChild(nuevoDiv);
+	efectoTitilacionEstrella(idNodoAInsertar);
 }
 
 function insertarConOverflowRedistibuirDerecha(altura,nodo,posicion,elemento)
@@ -175,7 +176,7 @@ function insertarConOverflowRedistibuirDerecha(altura,nodo,posicion,elemento)
 	nuevoDiv.style.height=25;
 	nuevoDiv.style.backgroundColor=color_nodo;
 	nuevoDiv.style.color=color_texto_nodo;
-	nuevoDiv.style.border=borde_element;
+	nuevoDiv.style.border=borde_elemento;
 	nuevoDiv.style.position='relative';
 	nuevoDiv.style.cssFloat='left';
 	nuevoDiv.appendChild(document.createTextNode(elementoNuevoDiv));
@@ -588,7 +589,7 @@ function insertarConOverflowRedistibuirIzquierda(altura,nodo,posicion,elemento)
 	nuevoDiv.style.height=25;
 	nuevoDiv.style.backgroundColor=color_nodo;
 	nuevoDiv.style.color=color_texto_nodo;
-	nuevoDiv.style.border=borde_element;
+	nuevoDiv.style.border=borde_elemento;
 	nuevoDiv.style.position='relative';
 	nuevoDiv.style.cssFloat='left';
 	nuevoDiv.appendChild(document.createTextNode(elementoNuevoDiv));
@@ -1016,7 +1017,7 @@ function insertarConOverflowPoliticaY(altura,nodo,posicion,elemento)
 	nuevoDiv.style.height=25;
 	nuevoDiv.style.backgroundColor=color_nodo;
 	nuevoDiv.style.color=color_texto_nodo;
-	nuevoDiv.style.border=borde_element;
+	nuevoDiv.style.border=borde_elemento;
 	nuevoDiv.style.position='relative';
 	nuevoDiv.style.cssFloat='left';
 	nuevoDiv.appendChild(document.createTextNode(elementoNuevoDiv));

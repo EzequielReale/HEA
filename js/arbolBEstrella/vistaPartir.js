@@ -9,7 +9,7 @@ function partirRaizEstrella(elementoAPromocionar)
 			var nodoAModificar=nodoRaiz.firstChild.nextSibling;
 			for(var i=0;i<=nodoRaiz.childNodes.length-2;i++)
 			{
-				modificarAlturaHijosRaiz(nodoAModificar);
+				modificarAlturaHijosRaizEstrella(nodoAModificar);
 				nodoAModificar=nodoAModificar.nextSibling;
 			}
 			var numeroNodo="N10";
@@ -429,9 +429,9 @@ function centrarHijosEnFuncionAPadreEstrella(idNodoPadre)
 		extremoIzquierdo=extremoIzquierdo.firstChild.nextSibling;
 	}
 	var hijoIzquierdo=padre.firstChild.nextSibling;
-	var posExtremoIzquierdo=positionEstrella(extremoIzquierdo);
+	var posExtremoIzquierdo=position(extremoIzquierdo);
 	var leftExtremoIzquierdo=posExtremoIzquierdo.left;
-	var posHijoIzquierdo=positionEstrella(hijoIzquierdo);
+	var posHijoIzquierdo=position(hijoIzquierdo);
 	var leftHijoIzquierdo=posHijoIzquierdo.left;
 	var distancia=leftHijoIzquierdo-leftExtremoIzquierdo;
 	posicionHijoMasIzquierdo=posicionHijoMasIzquierdo+distancia+(anchoTotalNodo/2);
@@ -489,9 +489,9 @@ function calcularMovimientoEnFuncionAHijosIzquierdosEstrella(numeroACorrer)
 	{
 		divExtremoIzquierdo=divExtremoIzquierdo.firstChild.nextSibling;
 	}
-	var posDivExtremoDerecho=positionEstrella(divExtremoDerecho);
+	var posDivExtremoDerecho=position(divExtremoDerecho);
 	var leftDivExtremoDerecho=posDivExtremoDerecho.left + anchoTotalNodo;
-	var posDivExtremoIzquierdo=positionEstrella(divExtremoIzquierdo);
+	var posDivExtremoIzquierdo=position(divExtremoIzquierdo);
 	var leftDivExtremoIzquierdo=posDivExtremoIzquierdo.left;
 	var distanciaEntreExtremos=leftDivExtremoIzquierdo-leftDivExtremoDerecho;
 	if(distanciaEntreExtremos < 0)
@@ -562,9 +562,9 @@ function calcularMovimientoEnFuncionAHijosDerechosEstrella(numeroACorrer)
 	{
 		divExtremoDerecho=divExtremoDerecho.lastChild;
 	}
-	var posDivExtremoIzquierdo=positionEstrella(divExtremoIzquierdo);
+	var posDivExtremoIzquierdo=position(divExtremoIzquierdo);
 	var leftDivExtremoIzquierdo=posDivExtremoIzquierdo.left;
-	var posDivExtremoDerecho=positionEstrella(divExtremoDerecho);
+	var posDivExtremoDerecho=position(divExtremoDerecho);
 	var leftDivExtremoDerecho=posDivExtremoDerecho.left+anchoTotalNodo;
 	var distanciaEntreExtremos=leftDivExtremoIzquierdo-leftDivExtremoDerecho;
 	if(distanciaEntreExtremos < 0)

@@ -1,5 +1,5 @@
 NodoBEstrella.extensions.push(function(me) {
-   me.deDosATres=function(nodoOverflow,nodoHermano,padre,posPadre,numeroNodo,expresion,politica,operacion)
+   me.deDosATres=function(nodoOverflow,nodoHermano,padre,posPadre,numeroNodo,expresion,expresionCompleta,politica,operacion)
    {
 	   /*creo un unico vector con los elementos del nodo que desbordo, el separador del padre y los elementos del hermano*/
 	   var vectorTotal=new NodoBEstrella();
@@ -146,7 +146,7 @@ NodoBEstrella.extensions.push(function(me) {
 		me.insertoElemento(separadorDos,expresionRecursiva,expresionCompleta,"recursion",politica)
    }//finde deDosATres
    
-   me.deTresACuatro = function(nodoOverflow,nodoIzquierdo,nodoDerecho,padre,posIntermedia,posIntermediaSiguiente,numeroNodo,expresion,politica)
+   me.deTresACuatro = function(nodoOverflow,nodoIzquierdo,nodoDerecho,padre,posIntermedia,posIntermediaSiguiente,numeroNodo,expresion,expresionCompleta,politica)
    	{
 		/*creo un unico vector que contendra los elementos del nodoIzquierda, los elementos separadores del padre, los elementos del 
 		nodo que desbordo y los elementos del nodo Derecho*/
