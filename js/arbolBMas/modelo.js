@@ -15,7 +15,7 @@ function NodoBMas(){
 		maxElementos=orden-1;
 		minElementos=parseInt((orden/2)-1);
 		politica=poli;
-		mensaje="- Se creo el \u00e1rbol B+ con un orden "+orden+" y pol\u00edtica "+politica;
+		mensaje="- Se creó el árbol B+ con un orden "+orden+" y política "+politica;
 		encolarOperacionBMas("crearArbolBMas("+orden+","+maxElementos+")");	
 		ejecutarAnimacionBMas();
 		encolarOperacionBMas("mostrarMensajeOperacion('"+mensaje+"')");
