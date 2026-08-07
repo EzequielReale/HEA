@@ -18,37 +18,36 @@
 	  color:#3CC;
   }
 	 
-  .cuerpo{
-	  padding:0;
-	  margin:0 auto;
-	  font-family:Verdana, Geneva, sans-serif;
-	  font-size:12px;
-	  background:#c6e9a0 url(../image/fondo.jpg) no-repeat;
-	  min-height:700px;
-	  color:#15595E;
-	  overflow-x:hidden;
+  .cuerpo {
+  	padding: 0;
+  	margin: 0 auto;
+  	font-family: Verdana, Geneva, sans-serif;
+  	font-size: 12px;
+  	background: #c6e9a0 url(../image/fondo.jpg) no-repeat;
+  	min-height: 100vh;
+  	color: #15595E;
+  	overflow-x: hidden;
+  }
+
+  .cuerpoCompleto {
+  	padding: 0;
+  	margin: 0 auto;
+  	font-family: Verdana, Geneva, sans-serif;
+  	font-size: 12px;
+  	background: #c6e9a0 url(../image/fondo_completo.jpg) no-repeat;
+  	min-height: 100vh;
+  	color: #15595E;
+  	overflow-x: hidden;
   }
   
-  .cuerpoCompleto{
-	  padding:0;
-	  margin:0 auto;
-	  font-family:Verdana, Geneva, sans-serif;
-	  font-size:12px;
-	  background:#c6e9a0 url(../image/fondo_completo.jpg) no-repeat;
-	  min-height:700px;
-	  color:#15595E;
-	  overflow-x:hidden;
+  
+  .encabezado {
+  	height: 90px;
+  	width: 100%;
   }
   
-  
-  .encabezado{
-	  height:90px;
-	  width:100%;
-  }
-  
-  .encabezadoCompleto
-  {
-	  height:20px;
+  .encabezadoCompleto {
+  	height: 20px;
   }
   
   #vinculos{
@@ -66,18 +65,18 @@
 	  text-decoration:none;
   }
   
-  .formulario{
-	  background-repeat:no-repeat;
-	  height:65px;
-	  padding-top:26px;
-	  padding-left:33px;
+  .formulario {
+  	background-repeat: no-repeat;
+  	height: 65px;
+  	padding-top: 26px;
+  	padding-left: 33px;
   }
   
-  .formularioCompleto{
-	  background-repeat:no-repeat;
-	  height:85px;
-	  padding-top:6px;
-	  padding-left:33px;
+  .formularioCompleto {
+  	background-repeat: no-repeat;
+  	height: 85px;
+  	padding-top: 6px;
+  	padding-left: 33px;
   }
   
   .nada{
@@ -175,19 +174,21 @@
 	  height:30px;
   }
   
-  .historial{
-	  width:14%;
-	  padding-left:10px;
-	  margin: 5px;
-	  margin-top:10px;
-	  color:#59888E;
-	  height:375px;
-	  overflow:hidden;
-	  overflow-y:scroll;
-	  border:4px solid #92b9be;
-	  float:left;
-	  background-image:url('../image/fondoHistorial.jpg');
-	  text-align:left;
+  .historial {
+  	box-sizing: border-box;
+  	width: calc(18% - 10px);
+  	padding-left: 10px;
+  	margin: 5px;
+  	margin-top: 10px;
+  	color: #59888E;
+  	height: calc(100vh - 240px);
+  	min-height: 375px;
+  	overflow: hidden;
+  	overflow-y: auto;
+  	border: 4px solid #92b9be;
+  	float: left;
+  	background-image: url('../image/fondoHistorial.jpg');
+  	text-align: left;
   }
   #historial h2{
 	  color:#15595E;
@@ -203,15 +204,17 @@
 	  font-size:11px;
   }
   
-  .wrapperContenedor{
-	  margin-top:10px;
-	  margin-left:5px;
-	  border:4px solid #8BB4CA;
-	  float:left;
-	  width:80%;
-	  height:375px;
-	  overflow:scroll;
-	  background-image:url('../image/fondoHistorial.jpg');
+  .wrapperContenedor {
+  	box-sizing: border-box;
+  	margin-top: 10px;
+  	margin-left: 5px;
+  	border: 4px solid #8BB4CA;
+  	float: left;
+  	width: calc(82% - 10px);
+  	height: calc(100vh - 240px);
+  	min-height: 375px;
+  	overflow: auto;
+  	background-image: url('../image/fondoHistorial.jpg');
   }
   
   
@@ -234,15 +237,16 @@
 		 top:-15px;
 		 border:1px solid #59888e;*/
   }
-  #pie{
-	  background:transparent url(../image/pie.png) right bottom no-repeat;
-	  height:50px;
-	  z-index:99999;
-	  position:fixed;
-	  bottom: 0px; 
-	  right: 0px;
-	  width:100%;
-	  text-align:right;
+  #pie {
+  	background: transparent url(../image/pie.png) right bottom no-repeat;
+  	background-size: 100% 50px;
+  	height: 50px;
+  	z-index: 99999;
+  	position: fixed;
+  	bottom: 0px;
+  	right: 0px;
+  	width: 100%;
+  	text-align: right;
   }
   #pieLogo{
 	  background:transparent url(../image/pieLogo.png) left bottom no-repeat;
@@ -281,31 +285,36 @@
 	  text-align:center;
 	  font-weight:bold;
   }
-  .historialCompleto{
-		  display:block;
-	  width:97%;
-	  padding-left:10px;
-	  margin-top: 100px;
-	  margin-left:5px;
-          margin-bottom:50px;
-	  color:#59888E;
-	  height:195px;
-	  overflow:scroll;
-	  border:4px solid #92b9be;
-	  background-image:url('../image/fondoHistorial.jpg');
-	  text-align:left;
-	  float:none;
-	  clear:both;
+  .historialCompleto {
+  	box-sizing: border-box;
+  	display: block;
+  	width: calc(100% - 10px);
+  	padding-left: 10px;
+  	margin-top: 10px;
+  	margin-left: 5px;
+  	margin-right: 5px;
+  	margin-bottom: 60px;
+  	color: #59888E;
+  	height: 195px;
+  	overflow: auto;
+  	border: 4px solid #92b9be;
+  	background-image: url('../image/fondoHistorial.jpg');
+  	text-align: left;
+  	float: none;
+  	clear: both;
   }
-  .wrapperContenedorCompleto{
-	  margin-top:2px;
-	  border:4px solid #8BB4CA;
-	  float:left;
-	  width:98%;
-	  height:450px;
-	  overflow:scroll;
-	  margin-left:5px;
-	  background-image:url('../image/fondoHistorial.jpg');
+  .wrapperContenedorCompleto {
+  	box-sizing: border-box;
+  	margin-top: 2px;
+  	border: 4px solid #8BB4CA;
+  	float: left;
+  	width: calc(100% - 10px);
+  	height: calc(100vh - 350px);
+  	min-height: 350px;
+  	overflow: auto;
+  	margin-left: 5px;
+  	margin-right: 5px;
+  	background-image: url('../image/fondoHistorial.jpg');
   }
   
   .mensajeExplorer{
