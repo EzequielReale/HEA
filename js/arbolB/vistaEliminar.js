@@ -300,8 +300,14 @@ function redistribuirAIzq(altura,nodo,posicionElemento,elementoIntermedioPadre,p
 	ordenarNodo(alturaDivElementoPadre,nodoDivElementoPadre,elementoHermanoDerecho);
 	//inserto el elemento del padre en el nodo en underflow
 	ordenarNodo(altura,nodo,elementoIntermedioPadre);
-	var mensaje="- Redistribuci\u00f3n a izquierda.";
-	mostrarMensajeOperacion(mensaje);
+	if(posicionNodo !== false && posicionNodo !== 'sinMensaje')
+	{
+		var mensaje="- Redistribuci\u00f3n a izquierda.";
+		mostrarMensajeOperacion(mensaje);
+	}else
+	{
+		ejecutarProximaAnimacion();
+	}
 	habilitarBotones();
 }
 
@@ -346,10 +352,15 @@ function redistribuirADer(altura,nodo,posicionElemento,elementoIntermedioPadre,p
 	ordenarNodo(alturaDivElementoPadre,nodoDivElementoPadre,elementoHermanoIzquierdo);
 	//inserto el elemento del padre en el nodo en underflow
 	ordenarNodo(altura,nodo,elementoIntermedioPadre);
-	var mensaje="- Redistribuci\u00f3n a derecha.";
-	mostrarMensajeOperacion(mensaje);
+	if(posicionNodo !== false && posicionNodo !== 'sinMensaje')
+	{
+		var mensaje="- Redistribuci\u00f3n a derecha.";
+		mostrarMensajeOperacion(mensaje);
+	}else
+	{
+		ejecutarProximaAnimacion();
+	}
 	habilitarBotones();
-	ejecutarProximaAnimacion();
 }
 
 /*FUNCION QUE REDISTRIBUYE PORQUE UN NODO HA QUEDADO EN UNDERFLOW Y EL HERMANO DERECHO PUEDE CEDER ELEMENTOS. EL NODO QUE CEDE TIENE HIJOS*/
@@ -407,8 +418,14 @@ function redistribuirAIzqConHijos(altura,nodo,posicionElemento,elementoIntermedi
 	//centro el arbol
 	centrarArbol(padreNodos);
 	setTimeout("moverArbolParaScroll()",2000);
-	var mensaje="- Redistribuci\u00f3n a izquierda.";
-	mostrarMensajeOperacion(mensaje);
+	if(posicionNodo !== false && posicionNodo !== 'sinMensaje')
+	{
+		var mensaje="- Redistribuci\u00f3n a izquierda.";
+		mostrarMensajeOperacion(mensaje);
+	}else
+	{
+		ejecutarProximaAnimacion();
+	}
 }
 
 /*FUNCION QUE REDISTRIBUYE PORQUE UN NODO HA QUEDADO EN UNDERFLOW Y EL HERMANO IZQUIERDO PUEDE CEDER ELEMENTOS. EL NODO QUE CEDE TIENE HIJOS*/
@@ -467,6 +484,12 @@ function redistribuirADerConHijos(altura,nodo,posicionElemento,elementoIntermedi
 	centrarHijosEnFuncionAPadre(nodoElementos.id);
 	centrarArbol(padreNodos);
 	setTimeout("moverArbolParaScroll()",1000);
-	var mensaje="- Redistribuci\u00f3n a derecha.";
-	mostrarMensajeOperacion(mensaje);
+	if(posicionNodo !== false && posicionNodo !== 'sinMensaje')
+	{
+		var mensaje="- Redistribuci\u00f3n a derecha.";
+		mostrarMensajeOperacion(mensaje);
+	}else
+	{
+		ejecutarProximaAnimacion();
+	}
 }

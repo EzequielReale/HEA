@@ -156,7 +156,7 @@ NodoB.extensions.push(function(me) {
 											encolarOperacion("borrarElementoDeNodoIntermedioConUnderAIzq("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoAuxiliar+")");
 											for (var i = 0; i < keysToMove; i++) {
 												var divKey = allKeys[keysLeft.length - 1 + i];
-												encolarOperacion("redistribuirAIzqConHijos("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+divKey+",'extremo')");
+												encolarOperacion("redistribuirAIzqConHijos("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+divKey+","+(i==0)+")");
 											}
 										}
 										else
@@ -169,7 +169,7 @@ NodoB.extensions.push(function(me) {
 											}
 											for (var i = 0; i < keysToMove; i++) {
 												var divKey = allKeys[keysLeft.length - 1 + i];
-												encolarOperacion("redistribuirAIzq("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+divKey+",'extremo')");
+												encolarOperacion("redistribuirAIzq("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+divKey+","+(i==0)+")");
 											}
 										}
 										
@@ -297,7 +297,7 @@ NodoB.extensions.push(function(me) {
 											encolarOperacion("borrarElementoDeNodoIntermedioConUnderADer("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoAuxiliar+")");
 											for (var i = 0; i < keysToMove; i++) {
 												var divKey = allKeys[allKeys.length - keysRight.length - i];
-												encolarOperacion("redistribuirADerConHijos("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+divKey+",'extremo')");
+												encolarOperacion("redistribuirADerConHijos("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+divKey+","+(i==0)+")");
 											}
 										}
 										else
@@ -310,7 +310,7 @@ NodoB.extensions.push(function(me) {
 											}
 											for (var i = 0; i < keysToMove; i++) {
 												var divKey = allKeys[allKeys.length - keysRight.length - i];
-												encolarOperacion("redistribuirADer("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+divKey+",'extremo')");
+												encolarOperacion("redistribuirADer("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+divKey+","+(i==0)+")");
 											}
 										}
 										
@@ -423,7 +423,7 @@ NodoB.extensions.push(function(me) {
 												encolarOperacion("borrarElementoDeNodoIntermedioConUnderADer("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoAuxiliar+")");
 												for (var i = 0; i < keysToMove; i++) {
 													var divKey = allKeys[allKeys.length - keysRight.length - i];
-													encolarOperacion("redistribuirADerConHijos("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+divKey+",'intermedio')");
+													encolarOperacion("redistribuirADerConHijos("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+divKey+","+(i==0)+")");
 												}
 											} else {
 												deshabilitarBotones();
@@ -433,7 +433,7 @@ NodoB.extensions.push(function(me) {
 												}
 												for (var i = 0; i < keysToMove; i++) {
 													var divKey = allKeys[allKeys.length - keysRight.length - i];
-													encolarOperacion("redistribuirADer("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+divKey+",'intermedio')");
+													encolarOperacion("redistribuirADer("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+divKey+","+(i==0)+")");
 												}
 											}
 											eval(nodoIzquierdo+".elementos = newKeysLeft");
@@ -474,7 +474,7 @@ NodoB.extensions.push(function(me) {
 												encolarOperacion("borrarElementoDeNodoIntermedioConUnderAIzq("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+elementoAuxiliar+")");
 												for (var i = 0; i < keysToMove; i++) {
 													var divKey = allKeys[keysLeft.length - 1 + i];
-													encolarOperacion("redistribuirAIzqConHijos("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+divKey+",'intermedio')");
+													encolarOperacion("redistribuirAIzqConHijos("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+divKey+","+(i==0)+")");
 												}
 											} else {
 												deshabilitarBotones();
@@ -484,7 +484,7 @@ NodoB.extensions.push(function(me) {
 												}
 												for (var i = 0; i < keysToMove; i++) {
 													var divKey = allKeys[keysLeft.length - 1 + i];
-													encolarOperacion("redistribuirAIzq("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+divKey+",'intermedio')");
+													encolarOperacion("redistribuirAIzq("+alturaGrafico+","+nodoGrafico+","+posicionElementoGrafico+","+divKey+","+(i==0)+")");
 												}
 											}
 											eval(nodo+".elementos = newKeysLeft");

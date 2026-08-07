@@ -237,8 +237,14 @@ function redistribuirAIzqEstrella(altura,nodo,posicionElemento,elementoIntermedi
 	borrarElementoDeNodoHojaSinUnderEstrella(alturaDivElementoPadre,nodoDivElementoPadre,posicionDivElementoPadre,true);
 	ordenarNodoEstrella(alturaDivElementoPadre,nodoDivElementoPadre,elementoHermanoDerecho);
 	ordenarNodoEstrella(altura,nodo,elementoIntermedioPadre);
-	var mensaje="- Redistribuci\u00f3n a izquierda.";
-	mostrarMensajeOperacionEstrella(mensaje);
+	if(posicionNodo !== false && posicionNodo !== 'sinMensaje')
+	{
+		var mensaje="- Redistribuci\u00f3n a izquierda.";
+		mostrarMensajeOperacionEstrella(mensaje);
+	}else
+	{
+		ejecutarProximaAnimacionEstrella();
+	}
 	habilitarBotonesEstrella();
 }
 
@@ -269,8 +275,14 @@ function redistribuirADerEstrella(altura,nodo,posicionElemento,elementoIntermedi
 	borrarElementoDeNodoHojaSinUnderEstrella(alturaDivElementoPadre,nodoDivElementoPadre,posicionDivElementoPadre,true);
 	ordenarNodoEstrella(alturaDivElementoPadre,nodoDivElementoPadre,elementoHermanoIzquierdo);
 	ordenarNodoEstrella(altura,nodo,elementoIntermedioPadre);
-	var mensaje="- Redistribuci\u00f3n a derecha.";
-	mostrarMensajeOperacionEstrella(mensaje);
+	if(posicionNodo !== false && posicionNodo !== 'sinMensaje')
+	{
+		var mensaje="- Redistribuci\u00f3n a derecha.";
+		mostrarMensajeOperacionEstrella(mensaje);
+	}else
+	{
+		ejecutarProximaAnimacionEstrella();
+	}
 	habilitarBotonesEstrella();
 }
 
@@ -309,8 +321,14 @@ function redistribuirAIzqConHijosEstrella(altura,nodo,posicionElemento,elementoI
 	centrarHijosEnFuncionAPadreEstrella(nodoElementos.id);
 	centrarArbolEstrella(padreNodos);
 	setTimeout("moverArbolParaScrollEstrella()",2000);
-	var mensaje="- Redistribuci\u00f3n a izquierda.";
-	mostrarMensajeOperacionEstrella(mensaje);
+	if(posicionNodo !== false && posicionNodo !== 'sinMensaje')
+	{
+		var mensaje="- Redistribuci\u00f3n a izquierda.";
+		mostrarMensajeOperacionEstrella(mensaje);
+	}else
+	{
+		ejecutarProximaAnimacionEstrella();
+	}
 }
 
 function redistribuirADerConHijosEstrella(altura,nodo,posicionElemento,elementoIntermedioPadre,posicionNodo)
@@ -349,8 +367,14 @@ function redistribuirADerConHijosEstrella(altura,nodo,posicionElemento,elementoI
 	centrarHijosEnFuncionAPadreEstrella(nodoElementos.id);
 	centrarArbolEstrella(padreNodos);
 	setTimeout("moverArbolParaScrollEstrella()",1000);
-	var mensaje="- Redistribuci\u00f3n a derecha.";
-	mostrarMensajeOperacionEstrella(mensaje);
+	if(posicionNodo !== false && posicionNodo !== 'sinMensaje')
+	{
+		var mensaje="- Redistribuci\u00f3n a derecha.";
+		mostrarMensajeOperacionEstrella(mensaje);
+	}else
+	{
+		ejecutarProximaAnimacionEstrella();
+	}
 }
 
 function intercambiarElementosEstrella(alturaGraficoMCD,nodoGraficoMCD,posicionElementoGraficoMCD,alturaGrafico,nodoGrafico,posicionElementoGrafico)

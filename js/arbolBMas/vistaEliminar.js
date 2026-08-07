@@ -136,8 +136,14 @@ function redistribuirAIzqBMas(altura,nodo,posicionElemento,elementoIntermedioPad
 	ordenarNodoBMas(altura,nodo,elementoHermanoDerecho);
 	//inserto el elemento siguiente del hermano derecho como copia en el padre
 	ordenarNodoBMas(alturaDivElementoPadre,nodoDivElementoPadre,elementoSiguiente);
-	var mensaje="- Redistribuci\u00f3n a izquierda.";
-	mostrarMensajeOperacionBMas(mensaje);
+	if(posicionNodo !== false && posicionNodo !== 'sinMensaje')
+	{
+		var mensaje="- Redistribuci\u00f3n a izquierda.";
+		mostrarMensajeOperacionBMas(mensaje);
+	}else
+	{
+		ejecutarProximaAnimacionBMas();
+	}
 	habilitarBotonesBMas();
 }
 
@@ -185,8 +191,6 @@ function borrarElementoDeNodoIntermedioConUnderAIzqBMas(altura,nodo,posicionElem
 	}
 	$("#"+idContenedorElementos+"").effect("pulsate",{times:5},700);
 	$("#"+idContenedorElementosHermanoDerecho+"").effect("pulsate",{times:5},700,ejecutarProximaAnimacionBMas);
-	var mensaje="- Redistribuci\u00f3n a izquierda.";
-	mostrarMensajeOperacionBMas(mensaje);
 }
 
 /*FUNCION QUE REDISTRIBUYE PORQUE UN NODO HA QUEDADO EN UNDERFLOW Y EL HERMANO DERECHO PUEDE CEDER ELEMENTOS. EL NODO QUE CEDE TIENE HIJOS*/
@@ -244,8 +248,14 @@ function redistribuirAIzqConHijosBMas(altura,nodo,posicionElemento,elementoInter
 	//centro el arbol
 	centrarArbolBMas(padreNodos);
 	setTimeout("moverArbolParaScrollBMas()",2000);
-	var mensaje="- Redistribuci\u00f3n a izquierda.";
-	mostrarMensajeOperacionBMas(mensaje);
+	if(posicionNodo !== false && posicionNodo !== 'sinMensaje')
+	{
+		var mensaje="- Redistribuci\u00f3n a izquierda.";
+		mostrarMensajeOperacionBMas(mensaje);
+	}else
+	{
+		ejecutarProximaAnimacionBMas();
+	}
 }
 
 /*FUNCION QUE BORRA UN ELEMENTO DE UN NODO HOJA PRODUCIENDOSE UNDERFLOW Y EL HERMANO IZQUIERDO PUEDE CEDERLE UN ELEMENTO*/
@@ -352,8 +362,14 @@ function redistribuirADerBMas(altura,nodo,posicionElemento,elementoIntermedioPad
 	ordenarNodoBMas(alturaDivElementoPadre,nodoDivElementoPadre,elementoHermanoIzquierdo);
 	//inserto el elemento del hermano izquierdo en el nodo en underflow
 	ordenarNodoBMas(altura,nodo,elementoHermanoIzquierdo);
-	var mensaje="- Redistribuci\u00f3n a derecha.";
-	mostrarMensajeOperacionBMas(mensaje);
+	if(posicionNodo !== false && posicionNodo !== 'sinMensaje')
+	{
+		var mensaje="- Redistribuci\u00f3n a derecha.";
+		mostrarMensajeOperacionBMas(mensaje);
+	}else
+	{
+		ejecutarProximaAnimacionBMas();
+	}
 	habilitarBotonesBMas();
 }
 
@@ -460,6 +476,12 @@ function redistribuirADerConHijosBMas(altura,nodo,posicionElemento,elementoInter
 	centrarHijosEnFuncionAPadreBMas(nodoElementos.id);
 	centrarArbolBMas(padreNodos);
 	setTimeout("moverArbolParaScrollBMas()",1000);
-	var mensaje="- Redistribuci\u00f3n a derecha.";
-	mostrarMensajeOperacionBMas(mensaje);
+	if(posicionNodo !== false && posicionNodo !== 'sinMensaje')
+	{
+		var mensaje="- Redistribuci\u00f3n a derecha.";
+		mostrarMensajeOperacionBMas(mensaje);
+	}else
+	{
+		ejecutarProximaAnimacionBMas();
+	}
 }
